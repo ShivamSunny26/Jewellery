@@ -63,6 +63,12 @@ class Settings:
     SUPABASE_KEY: str = os.getenv("SUPABASE_KEY", "").strip()
     SUPABASE_BUCKET: str = os.getenv("SUPABASE_BUCKET", "").strip()
 
+    # --- Cloudinary Storage ---
+    CLOUDINARY_CLOUD_NAME: str = os.getenv("CLOUDINARY_CLOUD_NAME", "").strip()
+    CLOUDINARY_API_KEY: str = os.getenv("CLOUDINARY_API_KEY", "").strip()
+    CLOUDINARY_API_SECRET: str = os.getenv("CLOUDINARY_API_SECRET", "").strip()
+    CLOUDINARY_FOLDER: str = os.getenv("CLOUDINARY_FOLDER", "shree-om-jwellers").strip().strip("/")
+
 
 settings = Settings()
 
@@ -93,6 +99,13 @@ def _validate(s: Settings) -> None:
             errors.append("COOKIE_SECURE must be true in production")
         if not s.PUBLIC_BASE_URL.startswith("https://") or "localhost" in s.PUBLIC_BASE_URL:
             errors.append("PUBLIC_BASE_URL must be your public https URL")
+        if s.MEDIA_STORAGE_BACKEND == "cloudinary":
+            if not s.CLOUDINARY_CLOUD_NAME:
+                errors.append("CLOUDINARY_CLOUD_NAME is required")
+            if not s.CLOUDINARY_API_KEY:
+                errors.append("CLOUDINARY_API_KEY is required")
+            if not s.CLOUDINARY_API_SECRET:
+                errors.append("CLOUDINARY_API_SECRET is required")
 
     if errors:
         raise RuntimeError("Invalid configuration:\n - " + "\n - ".join(errors))

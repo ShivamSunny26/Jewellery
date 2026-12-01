@@ -6,11 +6,33 @@ Supports two backends, selected by ``MEDIA_STORAGE_BACKEND``:
   by the FastAPI app from ``/media``.
 * ``supabase`` - files are uploaded to a Supabase Storage bucket and served
   from the bucket's public URL.
+* ``cloudinary`` - files are uploaded to Cloudinary and served from its CDN.
 """
 
 import httpx
+import re
 
 from app.core.config import settings
+
+
+def _cloudinary_public_id_and_type(url: str) -> tuple[str, str]:
+    if "/image/upload/" in url:
+        resource_type = "image"
+    elif "/raw/upload/" in url:
+        resource_type = "raw"
+    elif "/video/upload/" in url:
+        resource_type = "video"
+    else:
+        resource_type = "image"
+
+    if "/upload/" not in url:
+        return "", resource_type
+    after = url.split("/upload/", 1)[1]
+    parts = after.split("/", 1)
+    if parts and re.match(r"v\d+", parts[0]):
+        after = parts[1] if len(parts) > 1 else ""
+    public_id = after.rsplit(".", 1)[0] if "." in after else after
+    return public_id, resource_type
 
 
 def backend() -> str:
@@ -19,6 +41,10 @@ def backend() -> str:
 
 def is_supabase() -> bool:
     return backend() == "supabase"
+
+
+def is_cloudinary() -> bool:
+    return backend() == "cloudinary"
 
 
 def _local_url(subdir: str, filename: str) -> str:
@@ -50,6 +76,40 @@ def save_media(subdir: str, filename: str, content: bytes, content_type: str | N
             response = client.post(upload_url, headers=headers, content=content)
             response.raise_for_status()
         return _supabase_public_url(path)
+
+    if is_cloudinary():
+        import io
+
+        try:
+            import cloudinary
+            import cloudinary.uploader
+        except ImportError as exc:
+            raise RuntimeError(
+                "cloudinary package is not installed; add 'cloudinary' to requirements.txt"
+            ) from exc
+
+        cloudinary.config(
+            cloud_name=settings.CLOUDINARY_CLOUD_NAME,
+            api_key=settings.CLOUDINARY_API_KEY,
+            api_secret=settings.CLOUDINARY_API_SECRET,
+            secure=True,
+        )
+
+        resource_type = "image" if subdir == "photos" else "raw"
+        ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+        public_id = filename.rsplit(".", 1)[0] if "." in filename else filename
+        folder = f"{settings.CLOUDINARY_FOLDER}/{subdir}" if settings.CLOUDINARY_FOLDER else subdir
+
+        with io.BytesIO(content) as stream:
+            result = cloudinary.uploader.upload(
+                stream,
+                resource_type=resource_type,
+                folder=folder,
+                public_id=public_id,
+                format=ext or None,
+                overwrite=True,
+            )
+        return result.get("secure_url") or result.get("url")
 
     dest_dir = settings.MEDIA_STORAGE_PATH / subdir
     dest_dir.mkdir(parents=True, exist_ok=True)
@@ -83,6 +143,27 @@ def delete_media_file(url: str) -> None:
                         delete_url,
                         headers={"Authorization": f"Bearer {key}", "apikey": key},
                     )
+            except Exception:
+                pass
+        return
+
+    # Cloudinary URLs
+    if is_cloudinary() and "res.cloudinary.com" in url:
+        try:
+            import cloudinary
+            import cloudinary.uploader
+        except ImportError:
+            return
+        cloudinary.config(
+            cloud_name=settings.CLOUDINARY_CLOUD_NAME,
+            api_key=settings.CLOUDINARY_API_KEY,
+            api_secret=settings.CLOUDINARY_API_SECRET,
+            secure=True,
+        )
+        public_id, resource_type = _cloudinary_public_id_and_type(url)
+        if public_id:
+            try:
+                cloudinary.uploader.destroy(public_id, resource_type=resource_type)
             except Exception:
                 pass
         return
