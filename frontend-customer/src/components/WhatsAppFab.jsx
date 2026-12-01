@@ -1,16 +1,26 @@
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { waLink } from '../lib/shop.js'
+import { api } from '../api.js'
 
 export default function WhatsAppFab() {
   const { pathname } = useLocation()
+  const [shop, setShop] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    api.shopSettings().then(data => { if (active) setShop(data) }).catch(() => {})
+    return () => { active = false }
+  }, [])
+
   const hidden = pathname === '/enquire' || pathname === '/store'
+  const number = (shop?.whatsapp_number || '').replace(/\D/g, '')
+  if (hidden || !shop?.whatsapp_enabled || !number) return null
 
-  if (hidden) return null
-
+  const message = encodeURIComponent('Hello! I have a question about your jewellery.')
   return (
     <a
       className="wa-fab"
-      href={waLink('Hello! I have a question about your jewellery.')}
+      href={`https://wa.me/${number}?text=${message}`}
       target="_blank"
       rel="noreferrer"
       aria-label="Chat with us on WhatsApp"
