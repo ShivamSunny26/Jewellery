@@ -111,3 +111,16 @@ class Enquiry(Base):
     created_at = Column(DateTime, default=utcnow)
 
     ornament = relationship("Ornament", back_populates="enquiries")
+
+
+class ShopSettings(Base):
+    __tablename__ = "shop_settings"
+
+    id = Column(Integer, primary_key=True, default=1)
+    whatsapp_number = Column(String(20), nullable=True)
+    whatsapp_enabled = Column(Boolean, default=False, nullable=False)
+    shop_address = Column(Text, nullable=True)
+    maps_url = Column(String(1000), nullable=True)
+    address_enabled = Column(Boolean, default=False, nullable=False)
+    map_enabled = Column(Boolean, default=False, nullable=False)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
