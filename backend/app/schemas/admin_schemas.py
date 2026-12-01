@@ -5,33 +5,33 @@ from pydantic import BaseModel, Field
 
 class AdminCategoryCreate(BaseModel):
     name: str = Field(min_length=1, max_length=80)
-    slug: Optional[str] = None
-    display_order: int = 0
+    slug: Optional[str] = Field(default=None, max_length=80, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    display_order: int = Field(default=0, ge=0)
 
 
 class AdminCategoryUpdate(BaseModel):
     name: Optional[str] = Field(default=None, max_length=80)
-    slug: Optional[str] = None
-    display_order: Optional[int] = None
+    slug: Optional[str] = Field(default=None, max_length=80, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    display_order: Optional[int] = Field(default=None, ge=0)
 
 
 class AdminOrnamentCreate(BaseModel):
     category_id: int
     name: str = Field(min_length=1, max_length=150)
-    description: Optional[str] = None
-    purity: Optional[str] = None
-    approx_weight_grams: Optional[float] = None
-    making_charge_note: Optional[str] = None
+    description: Optional[str] = Field(default=None, max_length=5000)
+    purity: Optional[str] = Field(default=None, max_length=20)
+    approx_weight_grams: Optional[float] = Field(default=None, gt=0, le=10000)
+    making_charge_note: Optional[str] = Field(default=None, max_length=255)
     is_visible: bool = True
 
 
 class AdminOrnamentUpdate(BaseModel):
     category_id: Optional[int] = None
     name: Optional[str] = None
-    description: Optional[str] = None
-    purity: Optional[str] = None
-    approx_weight_grams: Optional[float] = None
-    making_charge_note: Optional[str] = None
+    description: Optional[str] = Field(default=None, max_length=5000)
+    purity: Optional[str] = Field(default=None, max_length=20)
+    approx_weight_grams: Optional[float] = Field(default=None, gt=0, le=10000)
+    making_charge_note: Optional[str] = Field(default=None, max_length=255)
     is_visible: Optional[bool] = None
 
 
