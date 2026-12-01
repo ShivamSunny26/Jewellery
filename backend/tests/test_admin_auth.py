@@ -55,16 +55,19 @@ def test_change_password_flow(admin_client):
     )
     assert ok.status_code == 200
 
-    same = admin_client.post(
-        f"{API}/admin/change-password",
-        json={"current_password": "brandnewpass", "new_password": "brandnewpass"},
-    )
-    assert same.status_code == 400
+    # Password changes invalidate the old cookie immediately.
+    assert admin_client.get(f"{API}/admin/me").status_code == 401
 
     fresh = admin_client.post(
         f"{API}/admin/login", json={"username": "admin", "password": "brandnewpass"}
     )
     assert fresh.status_code == 200
+
+    same = admin_client.post(
+        f"{API}/admin/change-password",
+        json={"current_password": "brandnewpass", "new_password": "brandnewpass"},
+    )
+    assert same.status_code == 400
     old = admin_client.post(
         f"{API}/admin/login", json={"username": "admin", "password": "admin123"}
     )
