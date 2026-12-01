@@ -24,6 +24,7 @@ from app.routers import (
     public_ornaments,
     public_rates,
     public_seo,
+    shop_settings,
 )
 
 
@@ -96,6 +97,7 @@ def api_keep_alive():
 app.include_router(keepalive_router, prefix=API_PREFIX)
 
 app.include_router(public_seo.router)
+app.include_router(shop_settings.router, prefix=API_PREFIX)
 app.include_router(public_categories.router, prefix=API_PREFIX)
 app.include_router(public_ornaments.router, prefix=API_PREFIX)
 app.include_router(public_rates.router, prefix=API_PREFIX)
