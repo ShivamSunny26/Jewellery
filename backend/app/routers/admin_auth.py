@@ -26,7 +26,7 @@ def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid username or password",
         )
-    token = create_access_token(admin.id, admin.username)
+    token = create_access_token(admin.id, admin.username, admin.password_hash)
     cross_site = settings.COOKIE_DOMAIN != "localhost"
     response.set_cookie(
         key=settings.COOKIE_NAME,
