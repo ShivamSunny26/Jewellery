@@ -81,6 +81,7 @@ export default function App() {
         <Route path="/rates" element={<AuthGuard><Rates /></AuthGuard>} />
         <Route path="/enquiries" element={<AuthGuard><Enquiries /></AuthGuard>} />
         <Route path="/account" element={<AuthGuard><Account admin={admin} onProfileUpdate={setAdmin} /></AuthGuard>} />
+        <Route path="/shop-settings" element={<AuthGuard><ShopSettings /></AuthGuard>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {location.pathname !== '/login' && (
