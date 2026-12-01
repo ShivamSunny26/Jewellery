@@ -38,3 +38,7 @@ backend/media/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- Local scripts ---
+backend/create_admin.py
+
