@@ -21,7 +21,21 @@ def get_or_create_settings(db: Session) -> ShopSettings:
 
 @router.get("")
 def public_settings(db: Session = Depends(get_db)):
+    settings = get_or_create_settings(db)
+    return {
+        "whatsapp_number": settings.whatsapp_number if settings.whatsapp_enabled else None,
+        "whatsapp_enabled": settings.whatsapp_enabled,
+        "shop_address": settings.shop_address if settings.address_enabled else None,
+        "maps_url": settings.maps_url if settings.map_enabled else None,
+        "address_enabled": settings.address_enabled,
+        "map_enabled": settings.map_enabled,
+    }
+
+
+@router.get("/admin", dependencies=[Depends(get_current_admin)])
+def admin_settings(db: Session = Depends(get_db)):
     return get_or_create_settings(db)
+
 
 
 @router.put("/admin", dependencies=[Depends(get_current_admin)])
