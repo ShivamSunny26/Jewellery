@@ -64,10 +64,10 @@ class RateHistory(BaseModel):
 
 
 class EnquiryCreate(BaseModel):
-    ornament_id: Optional[int] = None
-    customer_name: str = Field(min_length=1, max_length=100)
-    customer_phone: str = Field(min_length=7, max_length=20)
-    message: Optional[str] = Field(default=None, max_length=2000)
+    ornament_id: Optional[int] = Field(default=None, gt=0)
+    customer_name: str = Field(min_length=2, max_length=100, strip_whitespace=True)
+    customer_phone: str = Field(min_length=7, max_length=20, strip_whitespace=True, pattern=r"^[+0-9() .-]{7,20}$")
+    message: Optional[str] = Field(default=None, max_length=2000, strip_whitespace=True)
 
 
 class EnquiryOut(BaseModel):
@@ -82,8 +82,8 @@ class EnquiryOut(BaseModel):
 
 
 class AdminLogin(BaseModel):
-    username: str
-    password: str
+    username: str = Field(min_length=1, max_length=50, strip_whitespace=True)
+    password: str = Field(min_length=1, max_length=72)
 
 
 class AdminProfile(BaseModel):
@@ -110,12 +110,12 @@ class ShopSettingOut(BaseModel):
     show_enquiry: bool
 
 class ShopSettingUpdate(BaseModel):
-    shop_name: str | None = None
-    address_line1: str | None = None
-    address_line2: str | None = None
-    phone: str | None = None
-    whatsapp_phone: str | None = None
-    map_embed_url: str | None = None
+    shop_name: str | None = Field(default=None, max_length=120)
+    address_line1: str | None = Field(default=None, max_length=255)
+    address_line2: str | None = Field(default=None, max_length=255)
+    phone: str | None = Field(default=None, max_length=30, pattern=r"^[+0-9() .-]{7,30}$")
+    whatsapp_phone: str | None = Field(default=None, max_length=30, pattern=r"^[+0-9() .-]{7,30}$")
+    map_embed_url: str | None = Field(default=None, max_length=1000)
     show_map: bool | None = None
     show_whatsapp: bool | None = None
     show_whatsapp_fab: bool | None = None
