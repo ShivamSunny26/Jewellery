@@ -3,6 +3,7 @@ import tempfile
 from pathlib import Path
 
 _TMP = Path(tempfile.mkdtemp(prefix="jewellery_tests_"))
+os.environ.setdefault("ENV", "development")
 os.environ["DATABASE_URL"] = f"sqlite:///{(_TMP / 'test.db').as_posix()}"
 os.environ["MEDIA_STORAGE_PATH"] = str(_TMP / "media")
 os.environ["MEDIA_STORAGE_BACKEND"] = "local"
