@@ -1,12 +1,10 @@
-import os
 import uuid
 from pathlib import Path
 
 from app.core.config import settings
 from app.core.database import Base, SessionLocal, engine
 from app.core.storage import save_media
-from app.core.security import hash_password
-from app.models.models import Admin, Category, Enquiry, Ornament, OrnamentMedia, Rate
+from app.models.models import Category, Enquiry, Ornament, OrnamentMedia, Rate
 
 BASE = settings.PUBLIC_BASE_URL
 
@@ -87,43 +85,7 @@ def make_placeholder(subdir: str, label: str, color: str) -> str:
     return save_media(subdir, name, svg.encode("utf-8"), "image/svg+xml")
 
 
-def _ensure_admin(db):
-    admin = db.query(Admin).first()
-    if admin is not None:
-        return admin
-
-    username = os.getenv("ADMIN_USERNAME", "").strip()
-    password = os.getenv("ADMIN_PASSWORD", "")
-
-    if not username or not password:
-        print(
-            "No admin account exists. Set ADMIN_USERNAME and ADMIN_PASSWORD "
-            "environment variables to bootstrap the first admin."
-        )
-        return None
-
-    if len(username) > 50:
-        raise RuntimeError("ADMIN_USERNAME must be 50 characters or fewer.")
-    password_bytes = password.encode("utf-8")
-    if len(password_bytes) < 12:
-        raise RuntimeError("ADMIN_PASSWORD must be at least 12 bytes long.")
-    if len(password_bytes) > 72:
-        raise RuntimeError("ADMIN_PASSWORD must not exceed 72 UTF-8 bytes (bcrypt limit).")
-
-    admin = Admin(
-        username=username,
-        password_hash=hash_password(password),
-        full_name=os.getenv("ADMIN_FULL_NAME", "Shop Owner").strip() or "Shop Owner",
-    )
-    db.add(admin)
-    db.commit()
-    print(f"Initial admin account created for username: {username}")
-    return admin
-
-
 def _populate(db):
-    admin = _ensure_admin(db)
-
     slug_map = {}
     for name, order in CATEGORIES:
         slug = name.lower().replace(" ", "-")
@@ -161,7 +123,7 @@ def _populate(db):
             unit="per gram",
             purity_reference="22K",
             is_active=True,
-            set_by_admin_id=admin.id if admin else None,
+            set_by_admin_id=None,
         )
     )
     db.add(
@@ -171,7 +133,7 @@ def _populate(db):
             unit="per gram",
             purity_reference="92.5",
             is_active=True,
-            set_by_admin_id=admin.id,
+            set_by_admin_id=None,
         )
     )
     db.commit()
@@ -219,7 +181,6 @@ def seed_if_empty():
         else:
             print("Seed categories already exist — skipping demo data.")
 
-        _ensure_admin(db)
     finally:
         db.close()
 
