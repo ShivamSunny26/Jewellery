@@ -63,10 +63,11 @@ class Settings:
     MAX_MODEL_MB: int = int(os.getenv("MAX_MODEL_MB", "15"))
     PUBLIC_BASE_URL: str = os.getenv("PUBLIC_BASE_URL", "http://localhost:8000").strip().rstrip("/")
 
-    # --- Supabase Storage ---
-    SUPABASE_URL: str = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
-    SUPABASE_KEY: str = os.getenv("SUPABASE_KEY", "").strip()
-    SUPABASE_BUCKET: str = os.getenv("SUPABASE_BUCKET", "").strip()
+    # --- Cloudinary Media Storage ---
+    CLOUDINARY_CLOUD_NAME: str = os.getenv("CLOUDINARY_CLOUD_NAME", "").strip()
+    CLOUDINARY_API_KEY: str = os.getenv("CLOUDINARY_API_KEY", "").strip()
+    CLOUDINARY_API_SECRET: str = os.getenv("CLOUDINARY_API_SECRET", "").strip()
+    CLOUDINARY_FOLDER: str = os.getenv("CLOUDINARY_FOLDER", "shree-om-jwellers").strip().strip("/")
 
 
 settings = Settings()
@@ -83,6 +84,14 @@ def _validate(s: Settings) -> None:
     for origin in s.CORS_ORIGINS:
         if not origin.startswith(("http://", "https://")):
             errors.append(f"CORS_ORIGINS entry must start with http:// or https:// -> {origin!r}")
+
+    # Validate selected media provider
+    if s.MEDIA_STORAGE_BACKEND not in ("local", "cloudinary"):
+        errors.append("MEDIA_STORAGE_BACKEND must be 'local' or 'cloudinary'")
+    if s.MEDIA_STORAGE_BACKEND == "cloudinary" and not (
+        s.CLOUDINARY_CLOUD_NAME and s.CLOUDINARY_API_KEY and s.CLOUDINARY_API_SECRET
+    ):
+        errors.append("Cloudinary media storage requires CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET")
 
     # Production-only checks
     if IS_PRODUCTION:
