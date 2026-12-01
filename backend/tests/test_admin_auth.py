@@ -1,6 +1,18 @@
 API = "/api/v1"
 
 
+def test_admin_mutation_rejects_missing_origin():
+    from main import app
+    from fastapi.testclient import TestClient
+
+    no_origin_client = TestClient(app)
+    res = no_origin_client.post(
+        f"{API}/admin/login",
+        json={"username": "admin", "password": "admin123"},
+    )
+    assert res.status_code == 403
+
+
 def test_admin_requires_auth(client):
     assert client.get(f"{API}/admin/me").status_code == 401
     assert client.get(f"{API}/admin/ornaments").status_code == 401
