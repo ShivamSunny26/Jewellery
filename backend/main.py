@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from fastapi.responses import FileResponse
@@ -74,6 +75,23 @@ async def security_headers(request, call_next):
 
 
 API_PREFIX = "/api/v1"
+
+@app.middleware("http")
+async def admin_origin_guard(request, call_next):
+    if (
+        request.url.path.startswith(f"{API_PREFIX}/admin")
+        and request.method in {"POST", "PUT", "PATCH", "DELETE"}
+    ):
+        origin = request.headers.get("origin")
+        allowed_origins = set(settings.CORS_ORIGINS)
+        if not origin or origin.rstrip("/") not in allowed_origins:
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Invalid or missing request origin."},
+            )
+    return await call_next(request)
+
+
 
 # Keep-alive / health endpoints exposed under the API prefix as well so external
 # pingers (and the frontend) can reach them at /api/v1/...
