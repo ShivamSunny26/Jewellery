@@ -22,11 +22,13 @@ function HeartIcon() {
 
 export default function Header({ menuOpen, setMenuOpen }) {
   const [cats, setCats] = useState([])
+  const [shopSettings, setShopSettings] = useState(null)
   const wishlist = useWishlist()
   const location = useLocation()
 
   useEffect(() => {
     api.categories().then(setCats).catch(() => {})
+    api.shopSettings().then(setShopSettings).catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -86,7 +88,7 @@ export default function Header({ menuOpen, setMenuOpen }) {
                 Wishlist{count ? ` (${count})` : ''}
               </Link>
               <Link to="/enquire" onClick={() => setMenuOpen(false)}>Enquire</Link>
-              <Link to="/store" onClick={() => setMenuOpen(false)}>Visit Our Store</Link>
+              {(shopSettings?.address_enabled || shopSettings?.map_enabled) && <Link to="/store" onClick={() => setMenuOpen(false)}>Visit Our Store</Link>}
             </nav>
             <div className="store-tag">
               Premium gold &amp; silver ornaments.<br />
