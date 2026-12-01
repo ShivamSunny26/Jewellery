@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import hashlib
 
 import bcrypt
 import jwt
@@ -17,11 +18,13 @@ def verify_password(password: str, password_hash: str) -> bool:
         return False
 
 
-def create_access_token(subject: int, username: str) -> str:
+def create_access_token(subject: int, username: str, password_hash: str = "") -> str:
     expire = datetime.now(timezone.utc) + timedelta(
         minutes=settings.JWT_EXPIRE_MINUTES
     )
     payload = {"sub": str(subject), "username": username, "exp": expire}
+    if password_hash:
+        payload["pwd_ver"] = hashlib.sha256(password_hash.encode("utf-8")).hexdigest()
     return jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
 
 
