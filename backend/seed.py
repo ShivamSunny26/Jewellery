@@ -86,22 +86,42 @@ def make_placeholder(subdir: str, label: str, color: str) -> str:
     return save_media(subdir, name, svg.encode("utf-8"), "image/svg+xml")
 
 
-def _populate(db):
+def _ensure_admin(db):
+    admin = db.query(Admin).first()
+    if admin is not None:
+        return admin
+
+    username = os.getenv("ADMIN_USERNAME", "").strip()
+    password = os.getenv("ADMIN_PASSWORD", "")
+
+    if not username or not password:
+        print(
+            "No admin account exists. Set ADMIN_USERNAME and ADMIN_PASSWORD "
+            "environment variables to bootstrap the first admin."
+        )
+        return None
+
+    if len(username) > 50:
+        raise RuntimeError("ADMIN_USERNAME must be 50 characters or fewer.")
+    password_bytes = password.encode("utf-8")
+    if len(password_bytes) < 12:
+        raise RuntimeError("ADMIN_PASSWORD must be at least 12 bytes long.")
+    if len(password_bytes) > 72:
+        raise RuntimeError("ADMIN_PASSWORD must not exceed 72 UTF-8 bytes (bcrypt limit).")
+
     admin = Admin(
-        username="admin",
-        password_hash=hash_password("admin123"),
-        full_name="Shop Owner",
+        username=username,
+        password_hash=hash_password(password),
+        full_name=os.getenv("ADMIN_FULL_NAME", "Shop Owner").strip() or "Shop Owner",
     )
     db.add(admin)
     db.commit()
+    print(f"Initial admin account created for username: {username}")
+    return admin
 
-    admin1 = Admin(
-        username="admin1",
-        password_hash=hash_password("admin123"),
-        full_name="Admin One",
-    )
-    db.add(admin1)
-    db.commit()
+
+def _populate(db):
+    admin = _ensure_admin(db)
 
     slug_map = {}
     for name, order in CATEGORIES:
@@ -140,7 +160,7 @@ def _populate(db):
             unit="per gram",
             purity_reference="22K",
             is_active=True,
-            set_by_admin_id=admin.id,
+            set_by_admin_id=admin.id if admin else None,
         )
     )
     db.add(
@@ -166,9 +186,7 @@ def _populate(db):
         )
     )
     db.commit()
-    db.close()
-    print("Seed complete.")
-    print("Admin login: admin / admin123")
+    print("Seed data complete.")
 
 
 def seed():
@@ -185,11 +203,13 @@ def seed_if_empty():
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
-        if db.query(Admin).first() is not None:
-            print("Database already has data — skipping auto-seed.")
-            return
-        _populate(db)
-        print("Auto-seed complete. Admin login: admin / admin123")
+        if db.query(Category).first() is None:
+            _populate(db)
+            print("Auto-seed complete.")
+        else:
+            print("Seed categories already exist — skipping demo data.")
+
+        _ensure_admin(db)
     finally:
         db.close()
 
