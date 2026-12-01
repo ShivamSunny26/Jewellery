@@ -33,6 +33,8 @@ export const api = {
     request('/admin/change-password', { method: 'POST', body: JSON.stringify({ current_password, new_password }) }),
   updateProfile: (full_name) => request('/admin/me', { method: 'PUT', body: JSON.stringify({ full_name }) }),
   stats: () => request('/admin/stats'),
+  shopSettings: () => request('/shop-settings'),
+  updateShopSettings: (data) => request('/shop-settings/admin', { method: 'PUT', body: JSON.stringify(data) }),
 
   ornaments: () => request('/admin/ornaments'),
   ornament: (id) => request(`/admin/ornaments/${id}`),
