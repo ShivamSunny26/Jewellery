@@ -191,6 +191,15 @@ def _populate(db):
 
 
 def seed():
+    if settings.ENV == "production":
+        raise RuntimeError("Full database reset is disabled in production.")
+
+    if os.getenv("SEED_ALLOW_RESET", "").strip().lower() != "true":
+        raise RuntimeError(
+            "This seed command drops all tables and data. "
+            "Set SEED_ALLOW_RESET=true to explicitly allow a local reset."
+        )
+
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
