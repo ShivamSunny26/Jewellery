@@ -143,6 +143,11 @@ export default function Dashboard() {
       )}
 
       <div className="dash-grid" style={{ marginTop: 16 }}>
+        <Link to="/shop-settings" className="dash-tile">
+          <div className="ico">⚙️</div>
+          <div className="lbl">Shop Settings</div>
+          <div className="sub">Contact & location display</div>
+        </Link>
         <Link to="/rates" className="dash-tile">
           <div className="ico">₹</div>
           <div className="lbl">Update Rates</div>
