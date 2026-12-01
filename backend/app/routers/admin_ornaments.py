@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
@@ -42,7 +42,7 @@ def _out(o: Ornament):
 def list_ornaments(
     q: str | None = None,
     visible: bool | None = None,
-    limit: int = 200,
+    limit: int = Query(200, ge=1, le=200),
     db: Session = Depends(get_db),
 ):
     query = db.query(Ornament)
