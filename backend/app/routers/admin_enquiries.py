@@ -1,6 +1,6 @@
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
@@ -18,12 +18,14 @@ router = APIRouter(
 
 @router.get("", response_model=list[EnquiryOut])
 def list_enquiries(
-    status: Optional[str] = None, db: Session = Depends(get_db)
+    status: Optional[str] = None,
+    limit: int = Query(100, ge=1, le=300),
+    db: Session = Depends(get_db),
 ):
     q = db.query(Enquiry).options(joinedload(Enquiry.ornament))
     if status in ("new", "read", "resolved"):
         q = q.filter(Enquiry.status == status)
-    rows = q.order_by(Enquiry.created_at.desc()).all()
+    rows = q.order_by(Enquiry.created_at.desc()).limit(limit).all()
     out = []
     for e in rows:
         out.append(
