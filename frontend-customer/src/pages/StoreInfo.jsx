@@ -1,10 +1,19 @@
-import { useEffect } from 'react'
-import { SHOP_ADDRESS, SHOP_PHONE, telLink, waLink } from '../lib/shop.js'
+import { useEffect, useState } from 'react'
+import { api } from '../api.js'
 
 export default function StoreInfo() {
+  const [shop, setShop] = useState(null)
+  const [error, setError] = useState('')
+
   useEffect(() => {
-    document.title = `Visit Our Store · Shree Om Jwellers`
+    document.title = 'Visit Our Store · Shree Om Jwellers'
+    api.shopSettings().then(setShop).catch(e => setError(e.message))
   }, [])
+
+  if (!shop) return <div className="page-pad">{error || 'Loading shop information…'}</div>
+
+  const showAddress = shop.address_enabled && shop.shop_address?.trim()
+  const showMap = shop.map_enabled && shop.maps_url?.trim()
 
   return (
     <div style={{ padding: '16px 16px 24px' }}>
@@ -15,38 +24,32 @@ export default function StoreInfo() {
         </p>
       </div>
 
-      <div className="info-block">
-        <h4>Address</h4>
-        <p>Shree Om Jwellers</p>
-        <p>{SHOP_ADDRESS[0]}<br />{SHOP_ADDRESS[1]}</p>
-      </div>
+      {showAddress && (
+        <div className="info-block">
+          <h4>Address</h4>
+          <p>Shree Om Jwellers</p>
+          <p style={{ whiteSpace: 'pre-line' }}>{shop.shop_address}</p>
+        </div>
+      )}
 
-      <div className="info-block">
-        <h4>Map</h4>
-        <iframe
-          className="map"
-          title="Store location map"
-          loading="lazy"
-          src="https://www.openstreetmap.org/export/embed.html?bbox=72.85%2C19.05%2C72.87%2C19.07&layer=mapnik"
-        />
-      </div>
+      {showMap && (
+        <div className="info-block">
+          <h4>Location</h4>
+          <a href={shop.maps_url} target="_blank" rel="noreferrer" className="call">Open directions in Maps ↗</a>
+        </div>
+      )}
 
-      <div className="info-block">
-        <h4>Opening Hours</h4>
-        <p>Monday – Saturday: 10:00 AM – 8:00 PM</p>
-        <p>Sunday: 11:00 AM – 6:00 PM</p>
-      </div>
+      {!showAddress && !showMap && (
+        <div className="info-block">
+          <p>Store location details are currently unavailable. Please contact us for information.</p>
+        </div>
+      )}
 
-      <div className="info-block">
-        <h4>Contact</h4>
-        <p>Phone: {SHOP_PHONE}</p>
-        <p>WhatsApp: {SHOP_PHONE}</p>
-      </div>
-
-      <div className="quick-contact">
-        <a className="whatsapp" href={waLink()} target="_blank" rel="noreferrer">WhatsApp</a>
-        <a className="call" href={telLink()}>Call Shop</a>
-      </div>
+      {shop.whatsapp_enabled && shop.whatsapp_number && (
+        <div className="quick-contact">
+          <a className="whatsapp" href={`https://wa.me/${shop.whatsapp_number.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp</a>
+        </div>
+      )}
     </div>
   )
 }
