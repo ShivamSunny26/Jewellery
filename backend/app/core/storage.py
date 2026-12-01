@@ -65,7 +65,6 @@ def save_media(
             resource_type=resource_type,
             overwrite=True,
             invalidate=True,
-            folder=None,
         )
         secure_url = result.get("secure_url")
         if not secure_url:
@@ -95,7 +94,7 @@ def _cloudinary_public_id_and_type(url: str) -> tuple[str, str] | None:
         return None
 
     # Remove an optional Cloudinary version segment (v123456789).
-    path = re.sub(r"^v\\d+/", "", path)
+    path = re.sub(r"^v\d+/", "", path)
     public_id = path.rsplit(".", 1)[0] if "." in path.rsplit("/", 1)[-1] else path
     return public_id, resource_type
 
