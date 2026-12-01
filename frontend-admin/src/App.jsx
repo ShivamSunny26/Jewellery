@@ -9,6 +9,7 @@ import Categories from './pages/Categories.jsx'
 import Rates from './pages/Rates.jsx'
 import Enquiries from './pages/Enquiries.jsx'
 import Account from './pages/Account.jsx'
+import ShopSettings from './pages/ShopSettings.jsx'
 
 function AuthGuard({ children }) {
   const [status, setStatus] = useState('loading')
