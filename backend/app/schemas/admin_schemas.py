@@ -68,3 +68,21 @@ class PasswordChange(BaseModel):
 
 class AdminProfileUpdate(BaseModel):
     full_name: Optional[str] = Field(default=None, max_length=100)
+
+
+from pydantic import field_validator
+
+class ShopSettingsUpdate(BaseModel):
+    whatsapp_number: Optional[str] = Field(default=None, max_length=20)
+    whatsapp_enabled: bool = False
+    shop_address: Optional[str] = Field(default=None, max_length=1000)
+    maps_url: Optional[str] = Field(default=None, max_length=1000)
+    address_enabled: bool = False
+    map_enabled: bool = False
+
+    @field_validator("maps_url")
+    @classmethod
+    def validate_maps_url(cls, value):
+        if value and not value.strip().lower().startswith(("https://", "http://")):
+            raise ValueError("Maps URL must start with http:// or https://")
+        return value
