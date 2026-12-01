@@ -1,3 +1,4 @@
+import json
 import uuid
 from pathlib import Path
 
@@ -63,9 +64,57 @@ async def upload_media(
     else:
         raise HTTPException(status_code=422, detail="media_type must be photo or model")
 
-    filename = f"{uuid.uuid4().hex}{ext}"
+    max_bytes = (
+        settings.MAX_PHOTO_MB if media_type == "photo" else settings.MAX_MODEL_MB
+    ) * 1024 * 1024
+    content = await file.read(max_bytes + 1)
+    if len(content) > max_bytes:
+        raise HTTPException(
+            status_code=422,
+            detail=f"File exceeds configured {max_bytes // (1024 * 1024)}MB limit",
+        )
 
-    content = await file.read()
+    # Validate basic file signatures instead of trusting client-supplied MIME types.
+    if media_type == "photo":
+        valid_signature = (
+            (file.content_type == "image/jpeg" and content.startswith(b"\xff\xd8\xff"))
+            or (file.content_type == "image/png" and content.startswith(b"\x89PNG\r\n\x1a\n"))
+            or (
+                file.content_type == "image/webp"
+                and len(content) >= 12
+                and content[:4] == b"RIFF"
+                and content[8:12] == b"WEBP"
+            )
+        )
+        if not valid_signature:
+            raise HTTPException(status_code=422, detail="File content does not match image type")
+    elif file.content_type == "model/gltf-binary":
+        if len(content) < 12 or content[:4] != b"glTF":
+            raise HTTPException(status_code=422, detail="Invalid GLB file signature")
+        version = int.from_bytes(content[4:8], "little")
+        declared_length = int.from_bytes(content[8:12], "little")
+        if version != 2 or declared_length != len(content):
+            raise HTTPException(status_code=422, detail="Invalid GLB header or length")
+    elif file.content_type == "model/gltf+json":
+        try:
+            gltf = json.loads(content)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            raise HTTPException(status_code=422, detail="Invalid glTF JSON")
+        if not isinstance(gltf, dict) or not isinstance(gltf.get("asset"), dict):
+            raise HTTPException(status_code=422, detail="Invalid glTF document")
+        if any(
+            isinstance(resource, dict)
+            and isinstance(resource.get("uri"), str)
+            and not resource["uri"].startswith("data:")
+            for section in ("buffers", "images")
+            for resource in gltf.get(section, [])
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="External glTF resource URLs are not allowed; embed resources.",
+            )
+
+    filename = f"{uuid.uuid4().hex}{ext}"
     public_url = save_media(subdir, filename, content, file.content_type)
 
     media = OrnamentMedia(
