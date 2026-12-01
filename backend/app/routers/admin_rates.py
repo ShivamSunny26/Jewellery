@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -14,7 +14,7 @@ router = APIRouter(
 
 
 @router.get("/history")
-def rate_history(metal: str = "gold", limit: int = 30, db: Session = Depends(get_db)):
+def rate_history(metal: str = "gold", limit: int = Query(30, ge=1, le=100), db: Session = Depends(get_db)):
     if metal not in ("gold", "silver"):
         return []
     rows = (
