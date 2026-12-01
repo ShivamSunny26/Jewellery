@@ -8,7 +8,12 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent.parent  # -> backend/
 load_dotenv(BASE_DIR / ".env")  # does nothing on Render (no .env file there)
 
-ENV = os.getenv("ENV", "development").strip().lower()
+ENV = os.getenv("ENV", "").strip().lower()
+if ENV not in ("development", "production"):
+    raise RuntimeError(
+        "ENV must be explicitly set to 'development' or 'production'. "
+        "Set ENV=development for local work or ENV=production for deployment."
+    )
 IS_PRODUCTION = ENV == "production"
 
 
