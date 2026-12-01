@@ -1,5 +1,7 @@
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPBearer
+import hashlib
+import hmac
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -32,5 +34,17 @@ def get_current_admin(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Admin not found",
+        )
+
+    token_password_version = payload.get("pwd_ver")
+    current_password_version = hashlib.sha256(
+        admin.password_hash.encode("utf-8")
+    ).hexdigest()
+    if not token_password_version or not hmac.compare_digest(
+        token_password_version, current_password_version
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session invalidated. Please log in again.",
         )
     return admin
