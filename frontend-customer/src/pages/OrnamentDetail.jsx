@@ -6,7 +6,7 @@ import { DetailSkeleton } from '../components/Skeletons.jsx'
 import { useToast } from '../components/Toasts.jsx'
 import { estimatePrice, formatINR } from '../lib/price.js'
 import { pushRecent, useWishlist } from '../lib/store.js'
-import { SHOP_PHONE, telLink, waLink } from '../lib/shop.js'
+import { telLink } from '../lib/shop.js'
 
 export default function OrnamentDetail() {
   const { id } = useParams()
@@ -14,6 +14,7 @@ export default function OrnamentDetail() {
   const wishlist = useWishlist()
   const [o, setO] = useState(null)
   const [rates, setRates] = useState(null)
+  const [shop, setShop] = useState(null)
   const [err, setErr] = useState(null)
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
@@ -23,11 +24,12 @@ export default function OrnamentDetail() {
     setLoading(true)
     setErr(null)
     setO(null)
-    Promise.all([api.ornament(id), api.rates().catch(() => null)])
-      .then(([ornament, rateData]) => {
+    Promise.all([api.ornament(id), api.rates().catch(() => null), api.shopSettings().catch(() => null)])
+      .then(([ornament, rateData, shopData]) => {
         if (cancelled) return
         setO(ornament)
         setRates(rateData)
+        setShop(shopData)
         document.title = `${ornament.name} · Shree Om Jwellers`
         pushRecent({
           id: ornament.id,
@@ -69,10 +71,13 @@ export default function OrnamentDetail() {
   })
   const wished = wishlist.has(o.id)
   const shareUrl = `${window.location.origin}/ornament/${o.id}`
-  const shareTitle = `${o.name} · ${SHOP_PHONE.replace(/\s/g, '')} — Shree Om Jwellers`
+  const shareTitle = `${o.name} — Shree Om Jwellers`
   const waText = `Hello! I'm interested in "${o.name}" (${o.purity || 'gold'}, ${
     o.approx_weight_grams ? `${o.approx_weight_grams}g` : 'approx.'
   }). Is it available to view in store?`
+  const waNumber = (shop?.whatsapp_number || '').replace(/\D/g, '')
+  const canWhatsApp = Boolean(shop?.whatsapp_enabled && waNumber)
+  const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`
 
   async function onShare() {
     if (navigator.share) {
@@ -153,9 +158,9 @@ export default function OrnamentDetail() {
             {wished ? '♥ Saved' : '♡ Save'}
           </button>
 
-          <a className="share-btn" href={waLink(waText)} target="_blank" rel="noreferrer">
+          {canWhatsApp && <a className="share-btn" href={waLink} target="_blank" rel="noreferrer">
             WhatsApp
-          </a>
+          </a>}
           <button className="share-btn" onClick={onShare}>Share</button>
           <button className="share-btn" onClick={copyLink} disabled={copied}>
             {copied ? 'Copied ✓' : 'Copy link'}
@@ -168,7 +173,7 @@ export default function OrnamentDetail() {
         </div>
 
         <div className="quick-contact">
-          <a className="whatsapp" href={waLink(waText)} target="_blank" rel="noreferrer">WhatsApp Us</a>
+          {canWhatsApp && <a className="whatsapp" href={waLink} target="_blank" rel="noreferrer">WhatsApp Us</a>}
           <a className="call" href={telLink()}>Call Shop</a>
         </div>
 
