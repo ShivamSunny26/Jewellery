@@ -32,7 +32,8 @@ export const api = {
   purities: () => request('/ornaments/purities'),
   ornament: (id) => request(`/ornaments/${id}`),
   rates: () => request('/rates/current'),
-  shopSettings: () => request('/shop-settings'),
+  // Settings are editable in Admin, so always read the latest public value.
+  shopSettings: () => request('/shop-settings', { cache: 'no-store' }),
   rateHistory: (days = 30) => request(`/rates/history${qs({ days })}`),
   enquiry: (payload) =>
     request('/enquiries', { method: 'POST', body: JSON.stringify(payload) })
