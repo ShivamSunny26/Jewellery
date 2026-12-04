@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { api } from '../api.js'
+import { normalizeWhatsAppNumber, shopWhatsAppLink } from '../lib/shop.js'
 
 export default function WhatsAppFab() {
   const { pathname } = useLocation()
@@ -13,14 +14,14 @@ export default function WhatsAppFab() {
   }, [])
 
   const hidden = pathname === '/enquire' || pathname === '/store'
-  const number = (shop?.whatsapp_number || '').replace(/\D/g, '')
-  if (hidden || !shop?.whatsapp_enabled || !number) return null
+  const number = normalizeWhatsAppNumber(shop?.whatsapp_number)
+  if (hidden || shop?.whatsapp_enabled !== true || !number) return null
 
-  const message = encodeURIComponent('Hello! I have a question about your jewellery.')
+  const href = shopWhatsAppLink(number, 'Hello! I have a question about your jewellery.')
   return (
     <a
       className="wa-fab"
-      href={`https://wa.me/${number}?text=${message}`}
+      href={href}
       target="_blank"
       rel="noreferrer"
       aria-label="Chat with us on WhatsApp"
