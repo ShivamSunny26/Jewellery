@@ -1,17 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { api } from '../api.js'
+import { useHomepageData } from '../context/HomepageDataContext.jsx'
 import { normalizeWhatsAppNumber, shopWhatsAppLink } from '../lib/shop.js'
 
 export default function WhatsAppFab() {
   const { pathname } = useLocation()
-  const [shop, setShop] = useState(null)
-
-  useEffect(() => {
-    let active = true
-    api.shopSettings().then(data => { if (active) setShop(data) }).catch(() => {})
-    return () => { active = false }
-  }, [])
+  const { data: homepage } = useHomepageData()
+  const shop = homepage.shopSettings
 
   const hidden = pathname === '/enquire' || pathname === '/store'
   const number = normalizeWhatsAppNumber(shop?.whatsapp_number)
