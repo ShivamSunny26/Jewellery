@@ -86,3 +86,25 @@ class ShopSettingsUpdate(BaseModel):
         if value and not value.strip().lower().startswith(("https://", "http://")):
             raise ValueError("Maps URL must start with http:// or https://")
         return value
+
+
+class HomepageBannerCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=150)
+    subtitle: Optional[str] = Field(default=None, max_length=300)
+    button_text: Optional[str] = Field(default=None, max_length=60)
+    button_link: Optional[str] = Field(default=None, max_length=500)
+    display_order: int = Field(default=0, ge=0, le=4)
+    is_active: bool = True
+
+
+class HomepageBannerUpdate(BaseModel):
+    title: Optional[str] = Field(default=None, min_length=1, max_length=150)
+    subtitle: Optional[str] = Field(default=None, max_length=300)
+    button_text: Optional[str] = Field(default=None, max_length=60)
+    button_link: Optional[str] = Field(default=None, max_length=500)
+    display_order: Optional[int] = Field(default=None, ge=0, le=4)
+    is_active: Optional[bool] = None
+
+
+class HomepageBannerReorder(BaseModel):
+    banner_ids: list[int] = Field(min_length=1, max_length=5)
