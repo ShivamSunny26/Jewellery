@@ -124,8 +124,8 @@ export default function Banners() {
         api.updateBanner(first.id, { display_order: second.display_order }),
         api.updateBanner(second.id, { display_order: first.display_order }),
       ])
-      setItems(current => current.map(x => x.id === a.id ? a : x.id === b.id ? b : x))
-        .sort((x, y) => x.display_order - y.display_order)
+      setItems(current => current.map(x => x.id === a.id ? a : x.id === b.id ? b : x)
+        .sort((x, y) => x.display_order - y.display_order))
       setSuccess('Banner order updated.')
     } catch (e) {
       setError(e.message)
