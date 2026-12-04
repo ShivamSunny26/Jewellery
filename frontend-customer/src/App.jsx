@@ -12,6 +12,7 @@ import NotFound from './pages/NotFound.jsx'
 import RateBubbles from './components/RateBubbles.jsx'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
+import BottomNav from './components/BottomNav.jsx'
 import WhatsAppFab from './components/WhatsAppFab.jsx'
 import { ToastProvider } from './components/Toasts.jsx'
 
@@ -51,6 +52,7 @@ export default function App() {
           </Routes>
         </main>
         <Footer />
+        <BottomNav onMenuClick={() => setMenuOpen(true)} />
         <RateBubbles />
         <WhatsAppFab />
       </div>
