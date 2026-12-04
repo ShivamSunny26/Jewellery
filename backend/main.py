@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
+from app.graphql.schema import graphql_router
 from app.core.database import Base, engine
 from seed import seed_if_empty
 from app.routers import (
@@ -97,6 +98,7 @@ def api_keep_alive():
 
 
 app.include_router(keepalive_router, prefix=API_PREFIX)
+app.include_router(graphql_router, prefix="/graphql")
 
 app.include_router(public_seo.router)
 app.include_router(shop_settings.router, prefix=API_PREFIX)
