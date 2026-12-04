@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Optional
 
 import strawberry
+from strawberry.types import Info
 from fastapi import Depends
 from sqlalchemy.orm import Session, joinedload
 from strawberry.fastapi import GraphQLRouter
@@ -104,7 +105,7 @@ def _ornament_card(ornament: Ornament) -> OrnamentType:
 @strawberry.type
 class Query:
     @strawberry.field
-    def homepage(self, info, newest_ornaments_limit: int = 6) -> HomepageType:
+    def homepage(self, info: Info, newest_ornaments_limit: int = 6) -> HomepageType:
         # Keep the aggregate query bounded even if a client requests a large value.
         limit = max(1, min(newest_ornaments_limit, 12))
         db: Session = info.context["db"]
