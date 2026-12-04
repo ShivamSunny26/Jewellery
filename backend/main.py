@@ -13,6 +13,7 @@ from app.core.database import Base, engine
 from seed import seed_if_empty
 from app.routers import (
     admin_auth,
+    admin_banners,
     admin_categories,
     admin_enquiries,
     admin_media,
@@ -20,6 +21,7 @@ from app.routers import (
     admin_rates,
     admin_stats,
     public_categories,
+    public_banners,
     public_enquiries,
     public_ornaments,
     public_rates,
@@ -99,10 +101,12 @@ app.include_router(keepalive_router, prefix=API_PREFIX)
 app.include_router(public_seo.router)
 app.include_router(shop_settings.router, prefix=API_PREFIX)
 app.include_router(public_categories.router, prefix=API_PREFIX)
+app.include_router(public_banners.router, prefix=API_PREFIX)
 app.include_router(public_ornaments.router, prefix=API_PREFIX)
 app.include_router(public_rates.router, prefix=API_PREFIX)
 app.include_router(public_enquiries.router, prefix=API_PREFIX)
 app.include_router(admin_auth.router, prefix=API_PREFIX)
+app.include_router(admin_banners.router, prefix=API_PREFIX)
 app.include_router(admin_ornaments.router, prefix=API_PREFIX)
 app.include_router(admin_media.router, prefix=API_PREFIX)
 app.include_router(admin_categories.router, prefix=API_PREFIX)
