@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { telLink, normalizeWhatsAppNumber, shopWhatsAppLink } from '../lib/shop.js'
+import { useHomepageData } from '../context/HomepageDataContext.jsx'
 
 export default function EnquiryPage() {
   const [params] = useSearchParams()
@@ -12,11 +13,11 @@ export default function EnquiryPage() {
   const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
   const [status, setStatus] = useState('idle')
-  const [shop, setShop] = useState(null)
+  const { data: homepage } = useHomepageData()
+  const shop = homepage.shopSettings
 
   useEffect(() => {
     document.title = `Enquire · Shree Om Jwellers`
-    api.shopSettings().then(setShop).catch(() => setShop(null))
     if (ornamentId) {
       api.ornament(ornamentId)
         .then((o) => {
