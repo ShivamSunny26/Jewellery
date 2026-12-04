@@ -15,6 +15,7 @@ import Footer from './components/Footer.jsx'
 import BottomNav from './components/BottomNav.jsx'
 import WhatsAppFab from './components/WhatsAppFab.jsx'
 import { ToastProvider } from './components/Toasts.jsx'
+import { HomepageDataProvider } from './context/HomepageDataContext.jsx'
 
 function ScrollManager() {
   const { pathname, search } = useLocation()
@@ -35,6 +36,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   return (
     <ToastProvider>
+      <HomepageDataProvider>
       <div className="app maxw">
         <ScrollManager />
         <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
@@ -56,6 +58,7 @@ export default function App() {
         <RateBubbles />
         <WhatsAppFab />
       </div>
+      </HomepageDataProvider>
     </ToastProvider>
   )
 }
