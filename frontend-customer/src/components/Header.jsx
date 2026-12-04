@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { api } from '../api.js'
+import { useHomepageData } from '../context/HomepageDataContext.jsx'
 
 function SearchIcon() {
   return (
@@ -12,14 +12,10 @@ function SearchIcon() {
 }
 
 export default function Header({ menuOpen, setMenuOpen }) {
-  const [cats, setCats] = useState([])
-  const [shopSettings, setShopSettings] = useState(null)
+  const { data: homepage } = useHomepageData()
+  const cats = homepage.categories
+  const shopSettings = homepage.shopSettings
   const location = useLocation()
-
-  useEffect(() => {
-    api.categories().then(setCats).catch(() => {})
-    api.shopSettings().then(setShopSettings).catch(() => {})
-  }, [])
 
   useEffect(() => {
     setMenuOpen(false)
