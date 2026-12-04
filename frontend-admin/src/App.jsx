@@ -10,6 +10,7 @@ import Rates from './pages/Rates.jsx'
 import Enquiries from './pages/Enquiries.jsx'
 import Account from './pages/Account.jsx'
 import ShopSettings from './pages/ShopSettings.jsx'
+import Banners from './pages/Banners.jsx'
 
 function AuthGuard({ children }) {
   const [status, setStatus] = useState('loading')
@@ -82,6 +83,7 @@ export default function App() {
         <Route path="/enquiries" element={<AuthGuard><Enquiries /></AuthGuard>} />
         <Route path="/account" element={<AuthGuard><Account admin={admin} onProfileUpdate={setAdmin} /></AuthGuard>} />
         <Route path="/shop-settings" element={<AuthGuard><ShopSettings /></AuthGuard>} />
+        <Route path="/banners" element={<AuthGuard><Banners /></AuthGuard>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {location.pathname !== '/login' && (
