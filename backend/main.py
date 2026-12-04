@@ -63,7 +63,7 @@ async def security_headers(request, call_next):
     # Swagger/ReDoc CDN so both the site and /docs render in production.
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
-        "img-src 'self' data: blob: https://fastapi.tiangolo.com https://*.supabase.co; "
+        "img-src 'self' data: blob: https://fastapi.tiangolo.com https://*.supabase.co https://res.cloudinary.com; "
         "media-src 'self' https://*.supabase.co blob:; "
         "model-src 'self' https://*.supabase.co blob:; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; "
