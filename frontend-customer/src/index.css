@@ -608,3 +608,273 @@ a.brand { text-decoration: none; }
 @media (min-width: 600px) {
   .homepage-carousel .campaign-visual { height: 250px; }
 }
+
+
+/* ---------- Premium ornament detail experience ---------- */
+.ornament-detail-page {
+  position: relative;
+  margin: 0;
+  padding-bottom: 150px;
+  background: var(--bg);
+}
+.ornament-detail-hero {
+  position: relative;
+  overflow: hidden;
+  background: #17291f;
+}
+.ornament-detail-hero .detail-viewer,
+.ornament-detail-hero .detail-photo {
+  height: min(64vh, 620px);
+  min-height: 390px;
+}
+.ornament-detail-hero .detail-viewer {
+  background: radial-gradient(circle at 50% 42%, #34483a, #12251b 72%);
+}
+.ornament-detail-hero .detail-photo {
+  object-fit: cover;
+}
+.ornament-detail-hero model-viewer {
+  min-height: 390px;
+}
+.ornament-detail-toolbar {
+  position: absolute;
+  z-index: 5;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.detail-toolbar-actions { display: flex; gap: 10px; }
+.detail-icon-control {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(245,239,230,.22);
+  border-radius: 50%;
+  background: rgba(11,23,18,.58);
+  color: var(--ivory);
+  font-size: 24px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+.detail-icon-control.is-saved { color: var(--gold-2); }
+.detail-3d-label {
+  position: absolute;
+  left: 16px;
+  bottom: 18px;
+  padding: 7px 10px;
+  border: 1px solid rgba(217,188,120,.3);
+  border-radius: 999px;
+  background: rgba(11,23,18,.68);
+  color: var(--gold-2);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.ornament-detail-hero .thumb-strip {
+  justify-content: center;
+  padding: 12px 16px 28px;
+  background: #12251b;
+}
+.ornament-detail-hero .thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 9px;
+}
+.ornament-detail-panel {
+  position: relative;
+  z-index: 2;
+  margin-top: -24px;
+  min-height: 360px;
+  border-radius: 26px 26px 0 0;
+  background: var(--ivory);
+  color: #18231c;
+  box-shadow: 0 -12px 35px rgba(0,0,0,.12);
+}
+.detail-panel-handle {
+  width: 38px;
+  height: 4px;
+  margin: 12px auto 0;
+  border-radius: 99px;
+  background: rgba(24,35,28,.18);
+}
+.detail-panel-content { padding: 14px 20px 30px; }
+.detail-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 20px;
+  color: #8a918b;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.detail-breadcrumbs a { color: #66766a; }
+.detail-eyebrow {
+  margin: 0 0 8px;
+  color: #98783c;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.35px;
+}
+.detail-panel-content h1 {
+  margin: 0;
+  color: #17251c;
+  font-family: var(--serif);
+  font-size: clamp(27px, 7vw, 34px);
+  font-weight: 600;
+  line-height: 1.14;
+}
+.detail-category {
+  margin: 7px 0 0;
+  color: #858b85;
+  font-size: 13px;
+}
+.detail-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 24px 0 22px;
+}
+.detail-spec-card {
+  min-height: 116px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  padding: 15px;
+  border: 1px solid rgba(24,35,28,.09);
+  border-radius: 14px;
+  background: #fffdfa;
+}
+.detail-spec-icon { color: #a98748; font-size: 19px; }
+.detail-spec-label {
+  color: #8c928c;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .8px;
+}
+.detail-spec-card strong {
+  color: #1b2a20;
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+}
+.detail-description-block {
+  padding: 18px 0;
+  border-top: 1px solid rgba(24,35,28,.12);
+}
+.detail-description-block h2 {
+  margin: 0 0 8px;
+  color: #1b2a20;
+  font-family: var(--serif);
+  font-size: 19px;
+}
+.detail-description-block p {
+  margin: 0;
+  color: #68736b;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.ornament-detail-panel .making-note {
+  margin: 0 0 16px;
+  color: #82652f;
+  border-color: rgba(169,135,72,.25);
+  background: rgba(169,135,72,.08);
+}
+.detail-enquiry-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 4px 0 18px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #eae8df;
+}
+.detail-enquiry-note > span { color: #a98748; font-size: 18px; }
+.detail-enquiry-note p {
+  margin: 0;
+  color: #59655c;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.detail-secondary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.detail-secondary-btn {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 12px;
+  border: 1px solid rgba(24,35,28,.16);
+  border-radius: 9px;
+  background: transparent;
+  color: #334238;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.detail-sticky-actions {
+  position: fixed;
+  z-index: 44;
+  left: 50%;
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(100%, 480px);
+  display: flex;
+  gap: 9px;
+  padding: 12px 14px;
+  border-top: 1px solid rgba(24,35,28,.1);
+  background: rgba(245,239,230,.97);
+  backdrop-filter: blur(14px);
+}
+.detail-enquire-btn,
+.detail-whatsapp-btn {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+.detail-enquire-btn {
+  flex: 1;
+  background: linear-gradient(135deg, #b89445, #d9bc78);
+  color: #17251c;
+}
+.detail-enquire-btn span { font-size: 17px; }
+.detail-whatsapp-btn {
+  flex: 0 0 auto;
+  border: 1px solid rgba(31,122,61,.25);
+  background: #e5efe7;
+  color: #21653a;
+}
+.app:has(.ornament-detail-page) .footer,
+.app:has(.ornament-detail-page) .bubbles,
+.app:has(.ornament-detail-page) .wa-fab { display: none; }
+.app:has(.ornament-detail-page) { padding-bottom: 0; }
+@media (min-width: 600px) {
+  .ornament-detail-page { background: var(--bg); }
+  .ornament-detail-hero .detail-viewer,
+  .ornament-detail-hero .detail-photo { height: 520px; }
+  .ornament-detail-panel { border-radius: 26px 26px 0 0; }
+}
