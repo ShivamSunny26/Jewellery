@@ -141,7 +141,12 @@ export default function Banners() {
     setError('')
     try {
       await api.deleteBanner(item.id)
-      setItems(current => current.filter(x => x.id !== item.id).map((x, i) => ({ ...x, display_order: i })))
+      const remaining = items.filter(x => x.id !== item.id)
+      const normalized = []
+      for (let index = 0; index < remaining.length; index += 1) {
+        normalized.push(await api.updateBanner(remaining[index].id, { display_order: index }))
+      }
+      setItems(normalized)
       setSuccess('Banner deleted.')
     } catch (e) {
       setError(e.message)
