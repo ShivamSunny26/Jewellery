@@ -8,6 +8,8 @@ import { getRecent, removeRecent, subscribe } from '../lib/store.js'
 export default function Home() {
   const [cats, setCats] = useState([])
   const [featured, setFeatured] = useState([])
+  const [banners, setBanners] = useState([])
+  const [activeBanner, setActiveBanner] = useState(0)
   const [recent, setRecent] = useState([])
   const [loading, setLoading] = useState(true)
   const [err, setErr] = useState(null)
@@ -18,11 +20,13 @@ export default function Home() {
     const unsubscribe = subscribe(() => setRecent(getRecent()))
     Promise.all([
       api.categories(),
-      api.ornaments({ sort: 'newest', page_size: 6 })
+      api.ornaments({ sort: 'newest', page_size: 6 }),
+      api.banners().catch(() => [])
     ])
-      .then(([categories, ornaments]) => {
+      .then(([categories, ornaments, homepageBanners]) => {
         setCats(categories)
         setFeatured(ornaments.items || [])
+        setBanners(homepageBanners || [])
       })
       .catch((error) => setErr(error.message))
       .finally(() => setLoading(false))
@@ -30,6 +34,34 @@ export default function Home() {
   }, [])
 
   const heroImage = featured.find((item) => item.thumbnail_url)?.thumbnail_url
+
+  useEffect(() => {
+    if (banners.length < 2) return undefined
+    const timer = window.setInterval(() => {
+      setActiveBanner(index => (index + 1) % banners.length)
+    }, 5000)
+    return () => window.clearInterval(timer)
+  }, [banners.length])
+
+  const currentBanner = banners[activeBanner]
+  const bannerLink = currentBanner?.button_link || '/search'
+  const bannerCta = currentBanner?.button_text || 'Explore collection'
+  const bannerContent = currentBanner ? (
+    <>
+      <img src={currentBanner.image_url} alt={currentBanner.title || 'Shree Om Jwellers collection'} />
+      <div className="campaign-caption">
+        <span>SHREE OM JWELLERS</span>
+        <strong>{currentBanner.title}</strong>
+        {currentBanner.subtitle && <p>{currentBanner.subtitle}</p>}
+        {currentBanner.button_text && <span className="campaign-cta">{bannerCta} <b>→</b></span>}
+      </div>
+    </>
+  ) : (
+    <>
+      {heroImage ? <img src={heroImage} alt="Featured jewellery from Shree Om Jwellers" /> : <div className="campaign-placeholder" aria-hidden="true">SHREE OM</div>}
+      <div className="campaign-caption"><span>TIMELESS COLLECTION</span><strong>Made to be treasured.</strong></div>
+    </>
+  )
 
   return (
     <div className="home-mobile">
@@ -54,17 +86,32 @@ export default function Home() {
         <Link to="/search" className="hero-cta">EXPLORE COLLECTION <span>→</span></Link>
       </section>
 
-      <Link to="/search" className="campaign-visual" aria-label="Explore the jewellery collection">
-        {heroImage ? (
-          <img src={heroImage} alt="Featured jewellery from Shree Om Jwellers" />
-        ) : (
-          <div className="campaign-placeholder" aria-hidden="true">SHREE OM</div>
-        )}
-        <div className="campaign-caption">
-          <span>TIMELESS COLLECTION</span>
-          <strong>Made to be treasured.</strong>
-        </div>
-      </Link>
+      {currentBanner ? (
+        <section className="homepage-carousel" aria-label="Featured collections">
+          <div className="campaign-visual" key={currentBanner.id}>
+            {currentBanner.button_link ? (
+              currentBanner.button_link.startsWith('https://') ? (
+                <a className="campaign-image-link" href={bannerLink} target="_blank" rel="noopener noreferrer" aria-label={currentBanner.title}>{bannerContent}</a>
+              ) : (
+                <Link className="campaign-image-link" to={bannerLink} aria-label={currentBanner.title}>{bannerContent}</Link>
+              )
+            ) : bannerContent}
+          </div>
+          {banners.length > 1 && (
+            <div className="carousel-controls" aria-label="Choose banner slide">
+              <button type="button" aria-label="Previous banner" onClick={() => setActiveBanner(i => (i - 1 + banners.length) % banners.length)}>‹</button>
+              <div className="carousel-dots">
+                {banners.map((banner, index) => (
+                  <button key={banner.id} type="button" className={index === activeBanner ? 'active' : ''} aria-label={'Show slide ' + (index + 1)} aria-current={index === activeBanner ? 'true' : undefined} onClick={() => setActiveBanner(index)} />
+                ))}
+              </div>
+              <button type="button" aria-label="Next banner" onClick={() => setActiveBanner(i => (i + 1) % banners.length)}>›</button>
+            </div>
+          )}
+        </section>
+      ) : (
+        <Link to="/search" className="campaign-visual" aria-label="Explore the jewellery collection">{bannerContent}</Link>
+      )}
 
       <section className="home-section">
         <div className="home-section-heading">
