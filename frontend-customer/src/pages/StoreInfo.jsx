@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
+import { normalizeWhatsAppNumber, shopWhatsAppLink } from '../lib/shop.js'
 
 export default function StoreInfo() {
   const [shop, setShop] = useState(null)
@@ -14,6 +15,8 @@ export default function StoreInfo() {
 
   const showAddress = shop.address_enabled && shop.shop_address?.trim()
   const showMap = shop.map_enabled && shop.maps_url?.trim()
+  const whatsappNumber = normalizeWhatsAppNumber(shop.whatsapp_number)
+  const whatsappLink = shopWhatsAppLink(whatsappNumber, 'Hello! I have a question about your jewellery.')
 
   return (
     <div style={{ padding: '16px 16px 24px' }}>
@@ -45,9 +48,9 @@ export default function StoreInfo() {
         </div>
       )}
 
-      {shop.whatsapp_enabled && shop.whatsapp_number && (
+      {shop.whatsapp_enabled === true && whatsappNumber && (
         <div className="quick-contact">
-          <a className="whatsapp" href={`https://wa.me/${shop.whatsapp_number.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp</a>
+          <a className="whatsapp" href={whatsappLink} target="_blank" rel="noreferrer">WhatsApp</a>
         </div>
       )}
     </div>
