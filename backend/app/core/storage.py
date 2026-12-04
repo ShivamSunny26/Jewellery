@@ -95,7 +95,7 @@ def save_media(subdir: str, filename: str, content: bytes, content_type: str | N
             secure=True,
         )
 
-        resource_type = "image" if subdir == "photos" else "raw"
+        resource_type = "image" if subdir in {"photos", "banners"} else "raw"
         ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
         public_id = filename.rsplit(".", 1)[0] if "." in filename else filename
         folder = f"{settings.CLOUDINARY_FOLDER}/{subdir}" if settings.CLOUDINARY_FOLDER else subdir
