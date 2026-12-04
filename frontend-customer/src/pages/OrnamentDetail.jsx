@@ -6,7 +6,7 @@ import { DetailSkeleton } from '../components/Skeletons.jsx'
 import { useToast } from '../components/Toasts.jsx'
 import { estimatePrice, formatINR } from '../lib/price.js'
 import { pushRecent, useWishlist } from '../lib/store.js'
-import { telLink } from '../lib/shop.js'
+import { telLink, normalizeWhatsAppNumber, shopWhatsAppLink } from '../lib/shop.js'
 
 export default function OrnamentDetail() {
   const { id } = useParams()
@@ -75,9 +75,9 @@ export default function OrnamentDetail() {
   const waText = `Hello! I'm interested in "${o.name}" (${o.purity || 'gold'}, ${
     o.approx_weight_grams ? `${o.approx_weight_grams}g` : 'approx.'
   }). Is it available to view in store?`
-  const waNumber = (shop?.whatsapp_number || '').replace(/\D/g, '')
-  const canWhatsApp = Boolean(shop?.whatsapp_enabled && waNumber)
-  const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`
+  const waNumber = normalizeWhatsAppNumber(shop?.whatsapp_number)
+  const canWhatsApp = shop?.whatsapp_enabled === true && Boolean(waNumber)
+  const waLink = shopWhatsAppLink(waNumber, waText)
 
   async function onShare() {
     if (navigator.share) {
