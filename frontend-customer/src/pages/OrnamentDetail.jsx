@@ -5,7 +5,6 @@ import { useHomepageData } from '../context/HomepageDataContext.jsx'
 import ModelViewer3D from '../components/ModelViewer3D.jsx'
 import { DetailSkeleton } from '../components/Skeletons.jsx'
 import { useToast } from '../components/Toasts.jsx'
-import { estimatePrice, formatINR } from '../lib/price.js'
 import { pushRecent, useWishlist } from '../lib/store.js'
 import { telLink, normalizeWhatsAppNumber, shopWhatsAppLink } from '../lib/shop.js'
 
@@ -15,7 +14,6 @@ export default function OrnamentDetail() {
   const wishlist = useWishlist()
   const [o, setO] = useState(null)
   const { data: homepage } = useHomepageData()
-  const rates = homepage.rates
   const shop = homepage.shopSettings
   const [err, setErr] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -44,9 +42,7 @@ export default function OrnamentDetail() {
       .finally(() => {
         if (!cancelled) setLoading(false)
       })
-    return () => {
-      cancelled = true
-    }
+    return () => { cancelled = true }
   }, [id])
 
   if (loading) return <DetailSkeleton />
@@ -64,29 +60,32 @@ export default function OrnamentDetail() {
     )
   }
 
-  const estimate = estimatePrice({
-    weight: o.approx_weight_grams,
-    purity: o.purity,
-    rates
-  })
   const wished = wishlist.has(o.id)
   const shareUrl = `${window.location.origin}/ornament/${o.id}`
   const shareTitle = `${o.name} — Shree Om Jwellers`
-  const waText = `Hello! I'm interested in "${o.name}" (${o.purity || 'gold'}, ${
-    o.approx_weight_grams ? `${o.approx_weight_grams}g` : 'approx.'
-  }). Is it available to view in store?`
+  const waText = `Hello! I'm interested in "${o.name}" (${o.purity || 'gold'}, ${o.approx_weight_grams ? `${o.approx_weight_grams}g` : 'weight not specified'}). Is it available to view in store?`
   const waNumber = normalizeWhatsAppNumber(shop?.whatsapp_number)
   const canWhatsApp = shop?.whatsapp_enabled === true && Boolean(waNumber)
   const waLink = shopWhatsAppLink(waNumber, waText)
+
+  function toggleWishlist() {
+    const added = wishlist.toggle({
+      id: o.id,
+      name: o.name,
+      category: o.category,
+      purity: o.purity,
+      approx_weight_grams: o.approx_weight_grams,
+      thumbnail_url: o.photos[0] || null
+    })
+    toast?.push(added ? 'Saved to wishlist' : 'Removed from wishlist')
+  }
 
   async function onShare() {
     if (navigator.share) {
       try {
         await navigator.share({ title: o.name, text: shareTitle, url: shareUrl })
         return
-      } catch {
-        return
-      }
+      } catch { return }
     }
     copyLink()
   }
@@ -103,84 +102,75 @@ export default function OrnamentDetail() {
   }
 
   return (
-    <>
-      <ModelViewer3D modelUrl={o.model_url} photos={o.photos} name={o.name} />
-
-      <div className="detail-info">
-        <div className="crumbs">
-          <Link to="/search">Collection</Link>
-          <span>/</span>
-          <Link to={`/search?q=${encodeURIComponent(o.category)}`}>{o.category || 'All'}</Link>
-        </div>
-        <div className="cat">{o.category}</div>
-        <h1>{o.name}</h1>
-
-        <div className="meta-row">
-          {o.purity && (
-            <div className="meta-box"><div className="lbl">Purity</div><div className="val">{o.purity}</div></div>
-          )}
-          {o.approx_weight_grams != null && (
-            <div className="meta-box"><div className="lbl">Approx. Weight</div><div className="val">{o.approx_weight_grams}g</div></div>
-          )}
-        </div>
-
-        <div className="price-box">
-          <div className="lbl">Estimated material value</div>
-          <div className="price-val">
-            {estimate ? formatINR(estimate.value) : 'Ask in store'}
-          </div>
-          <div className="price-note">
-            {estimate
-              ? `Based on today's ${estimate.metal} rate and ${o.approx_weight_grams}g — excludes making & stone charges.`
-              : "We'll quote the exact price at the counter."}
+    <div className="ornament-detail-page">
+      <section className="ornament-detail-hero">
+        <ModelViewer3D modelUrl={o.model_url} photos={o.photos || []} name={o.name} />
+        <div className="ornament-detail-toolbar">
+          <Link to="/search" className="detail-icon-control" aria-label="Back to collection">‹</Link>
+          <div className="detail-toolbar-actions">
+            <button className={`detail-icon-control ${wished ? 'is-saved' : ''}`} onClick={toggleWishlist} aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'} aria-pressed={wished}>
+              {wished ? '♥' : '♡'}
+            </button>
+            <button className="detail-icon-control" onClick={onShare} aria-label="Share this ornament">↗</button>
           </div>
         </div>
+        {o.model_url && <span className="detail-3d-label">INTERACTIVE 3D VIEW</span>}
+      </section>
 
-        {o.description && <p className="desc">{o.description}</p>}
-        {o.making_charge_note && <div className="making-note">🜚 {o.making_charge_note}</div>}
+      <section className="ornament-detail-panel">
+        <div className="detail-panel-handle" />
+        <div className="detail-panel-content">
+          <div className="detail-breadcrumbs">
+            <Link to="/search">COLLECTION</Link><span>/</span><Link to={`/search?q=${encodeURIComponent(o.category || '')}`}>{o.category || 'JEWELLERY'}</Link>
+          </div>
+          <p className="detail-eyebrow">SHREE OM JWELLERS · CRAFTED TO BE TREASURED</p>
+          <h1>{o.name}</h1>
+          {o.category && <p className="detail-category">{o.category}</p>}
 
-        <div className="action-row">
-          <button
-            className={`heart-btn ${wished ? 'active' : ''}`}
-            aria-pressed={wished}
-            onClick={() => {
-              const added = wishlist.toggle({
-                id: o.id,
-                name: o.name,
-                category: o.category,
-                purity: o.purity,
-                approx_weight_grams: o.approx_weight_grams,
-                thumbnail_url: o.photos[0] || null
-              })
-              toast?.push(added ? 'Saved to wishlist' : 'Removed from wishlist')
-            }}
-          >
-            {wished ? '♥ Saved' : '♡ Save'}
-          </button>
+          <div className="detail-spec-grid">
+            {o.approx_weight_grams != null && (
+              <div className="detail-spec-card">
+                <span className="detail-spec-icon">⚖</span>
+                <span className="detail-spec-label">APPROX. WEIGHT</span>
+                <strong>{o.approx_weight_grams} g</strong>
+              </div>
+            )}
+            {o.purity && (
+              <div className="detail-spec-card">
+                <span className="detail-spec-icon">✧</span>
+                <span className="detail-spec-label">PURITY / CARAT</span>
+                <strong>{o.purity}</strong>
+              </div>
+            )}
+          </div>
 
-          {canWhatsApp && <a className="share-btn" href={waLink} target="_blank" rel="noreferrer">
-            WhatsApp
-          </a>}
-          <button className="share-btn" onClick={onShare}>Share</button>
-          <button className="share-btn" onClick={copyLink} disabled={copied}>
-            {copied ? 'Copied ✓' : 'Copy link'}
-          </button>
+          {o.description && (
+            <div className="detail-description-block">
+              <h2>About this piece</h2>
+              <p>{o.description}</p>
+            </div>
+          )}
+          {o.making_charge_note && (
+            <div className="making-note">{o.making_charge_note}</div>
+          )}
+
+          <div className="detail-enquiry-note">
+            <span>✦</span>
+            <p>Interested in this design? Contact us for availability and in-store assistance.</p>
+          </div>
+
+          <div className="detail-secondary-actions">
+            <button className="detail-secondary-btn" onClick={toggleWishlist}>{wished ? '♥ Saved to Wishlist' : '♡ Save to Wishlist'}</button>
+            <button className="detail-secondary-btn" onClick={copyLink}>{copied ? 'Link Copied ✓' : 'Copy Product Link'}</button>
+            <a className="detail-secondary-btn" href={telLink()}>Call Store</a>
+          </div>
         </div>
+      </section>
 
-        <div className="cta-row">
-          <Link to={`/enquire?ornament=${o.id}`} className="btn-enquire">Enquire About This Piece</Link>
-          <Link to="/store" className="btn-visit">Visit Our Store</Link>
-        </div>
-
-        <div className="quick-contact">
-          {canWhatsApp && <a className="whatsapp" href={waLink} target="_blank" rel="noreferrer">WhatsApp Us</a>}
-          <a className="call" href={telLink()}>Call Shop</a>
-        </div>
-
-        <p className="fine-note">
-          All purchases are completed in person at our store.
-        </p>
+      <div className="detail-sticky-actions">
+        {canWhatsApp && <a className="detail-whatsapp-btn" href={waLink} target="_blank" rel="noreferrer">WhatsApp Enquiry</a>}
+        <Link className="detail-enquire-btn" to={`/enquire?ornament=${o.id}`}>Enquire About This Piece <span>→</span></Link>
       </div>
-    </>
+    </div>
   )
 }
