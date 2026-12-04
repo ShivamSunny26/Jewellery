@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
-import { telLink } from '../lib/shop.js'
+import { telLink, normalizeWhatsAppNumber, shopWhatsAppLink } from '../lib/shop.js'
 
 export default function EnquiryPage() {
   const [params] = useSearchParams()
@@ -46,9 +46,9 @@ export default function EnquiryPage() {
   const waText = ornamentName
     ? `Hello! I'd like to know more about "${ornamentName}".`
     : 'Hello! I have a question about your jewellery.'
-  const waNumber = (shop?.whatsapp_number || '').replace(/\D/g, '')
-  const canWhatsApp = Boolean(shop?.whatsapp_enabled && waNumber)
-  const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`
+  const waNumber = normalizeWhatsAppNumber(shop?.whatsapp_number)
+  const canWhatsApp = shop?.whatsapp_enabled === true && Boolean(waNumber)
+  const waLink = shopWhatsAppLink(waNumber, waText)
 
   return (
     <div style={{ padding: '16px 16px 24px' }}>
