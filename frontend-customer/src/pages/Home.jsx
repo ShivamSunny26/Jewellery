@@ -34,13 +34,6 @@ export default function Home() {
       <div className="hero">
         <h1>Handcrafted <em>jewellery</em> for life's golden moments</h1>
         <p>Browse our collection, explore pieces in 3D, and visit us in store to purchase.</p>
-        <div className="hero-banner">
-          <div className="banner-text">
-            <h2>Explore the Collection</h2>
-            <p>Rings · Necklaces · Bangles · Earrings · Bridal</p>
-            <Link to="/category/necklaces" className="btn-gold">Browse Now</Link>
-          </div>
-        </div>
       </div>
 
       <div className="section">
