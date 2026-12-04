@@ -34,6 +34,15 @@ export const api = {
   updateProfile: (full_name) => request('/admin/me', { method: 'PUT', body: JSON.stringify({ full_name }) }),
   stats: () => request('/admin/stats'),
   shopSettings: () => request('/shop-settings/admin'),
+  banners: () => request('/admin/banners'),
+  createBanner: (data) => request('/admin/banners', { method: 'POST', body: JSON.stringify(data) }),
+  updateBanner: (id, data) => request(`/admin/banners/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  uploadBannerImage: (id, file) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    return request(`/admin/banners/${id}/image`, { method: 'POST', body: fd })
+  },
+  deleteBanner: (id) => request(`/admin/banners/${id}`, { method: 'DELETE' }),
   updateShopSettings: (data) => request('/shop-settings/admin', { method: 'PUT', body: JSON.stringify(data) }),
 
   ornaments: () => request('/admin/ornaments'),
