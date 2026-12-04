@@ -1,5 +1,8 @@
 fastapi[standard]
 uvicorn[standard]==0.34.0
+# FastAPI native telemetry currently calls the OpenTelemetry logs API
+# using the pre-1.46 signature. Pin until FastAPI supports OpenTelemetry 1.46+.
+opentelemetry-api==1.45.3
 sqlalchemy==2.0.36
 psycopg2-binary==2.9.10
 pydantic==2.12.2
