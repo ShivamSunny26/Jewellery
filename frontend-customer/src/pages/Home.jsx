@@ -1,35 +1,22 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../api.js'
+import { useHomepageData } from '../context/HomepageDataContext.jsx'
 import OrnamentCard from '../components/OrnamentCard.jsx'
 import { GridSkeleton } from '../components/Skeletons.jsx'
 import { getRecent, removeRecent, subscribe } from '../lib/store.js'
 
 export default function Home() {
-  const [cats, setCats] = useState([])
-  const [featured, setFeatured] = useState([])
-  const [banners, setBanners] = useState([])
   const [activeBanner, setActiveBanner] = useState(0)
   const [recent, setRecent] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [err, setErr] = useState(null)
+  const { data: homepage, loading, error: err } = useHomepageData()
+  const cats = homepage.categories
+  const featured = homepage.newestOrnaments
+  const banners = homepage.banners
 
   useEffect(() => {
     document.title = 'Shree Om Jwellers — Gold & Silver Jewellery Catalogue'
     setRecent(getRecent())
     const unsubscribe = subscribe(() => setRecent(getRecent()))
-    Promise.all([
-      api.categories(),
-      api.ornaments({ sort: 'newest', page_size: 6 }),
-      api.banners().catch(() => [])
-    ])
-      .then(([categories, ornaments, homepageBanners]) => {
-        setCats(categories)
-        setFeatured(ornaments.items || [])
-        setBanners(homepageBanners || [])
-      })
-      .catch((error) => setErr(error.message))
-      .finally(() => setLoading(false))
     return unsubscribe
   }, [])
 
