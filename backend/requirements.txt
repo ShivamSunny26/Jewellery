@@ -14,3 +14,6 @@ pytest>=8.0
 httpx>=0.27
 alembic>=1.13
 cloudinary>=1.41.0
+
+# GraphQL support within the existing FastAPI application
+strawberry-graphql[fastapi]>=0.250.0,<1.0
