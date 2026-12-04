@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 const WISHLIST_KEY = 'soj.wishlist'
 const RECENT_KEY = 'soj.recent'
-const MAX_RECENT = 8
+const MAX_RECENT = 5
 
 const listeners = new Set()
 
@@ -46,7 +46,14 @@ export function toggleWishlist(item) {
 }
 
 export function getRecent() {
-  return read(RECENT_KEY, [])
+  const recent = read(RECENT_KEY, [])
+  return Array.isArray(recent) ? recent.slice(0, MAX_RECENT) : []
+}
+
+export function removeRecent(id) {
+  const next = getRecent().filter((item) => item.id !== id)
+  write(RECENT_KEY, next)
+  return next
 }
 
 export function pushRecent(item) {
