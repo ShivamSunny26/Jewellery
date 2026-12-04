@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useHomepageData } from '../context/HomepageDataContext.jsx'
 import { normalizeWhatsAppNumber, shopWhatsAppLink } from '../lib/shop.js'
 
