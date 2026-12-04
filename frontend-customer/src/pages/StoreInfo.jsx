@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api.js'
+import { useHomepageData } from '../context/HomepageDataContext.jsx'
 import { normalizeWhatsAppNumber, shopWhatsAppLink } from '../lib/shop.js'
 
 export default function StoreInfo() {
-  const [shop, setShop] = useState(null)
-  const [error, setError] = useState('')
+  const { data: homepage, loading, error } = useHomepageData()
+  const shop = homepage.shopSettings
 
   useEffect(() => {
     document.title = 'Visit Our Store · Shree Om Jwellers'
-    api.shopSettings().then(setShop).catch(e => setError(e.message))
   }, [])
 
-  if (!shop) return <div className="page-pad">{error || 'Loading shop information…'}</div>
+  if (loading && !shop) return <div className="page-pad">Loading shop information…</div>
+  if (!shop) return <div className="page-pad">{error || 'Store information is currently unavailable.'}</div>
 
   const showAddress = shop.address_enabled && shop.shop_address?.trim()
   const showMap = shop.map_enabled && shop.maps_url?.trim()
