@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
+import { useHomepageData } from '../context/HomepageDataContext.jsx'
 import LineChart from '../components/LineChart.jsx'
 import { LineSkeleton } from '../components/Skeletons.jsx'
 import { formatINR } from '../lib/price.js'
@@ -30,18 +31,14 @@ function MetalCard({ title, info, color }) {
 }
 
 export default function RatesPage() {
-  const [rates, setRates] = useState(null)
+  const { data: homepage, loading: homepageLoading, error: homepageError } = useHomepageData()
+  const rates = homepage.rates
   const [history, setHistory] = useState(null)
-  const [err, setErr] = useState(null)
+  const [historyError, setHistoryError] = useState(null)
 
   useEffect(() => {
     document.title = `Today's Gold & Silver Rates · Shree Om Jwellers`
-    Promise.all([api.rates(), api.rateHistory(30)])
-      .then(([current, hist]) => {
-        setRates(current)
-        setHistory(hist)
-      })
-      .catch((e) => setErr(e.message))
+    api.rateHistory(30).then(setHistory).catch((e) => setHistoryError(e.message))
   }, [])
 
   return (
@@ -51,9 +48,9 @@ export default function RatesPage() {
         <p className="sub">Gold &amp; silver rates as updated by the shop.</p>
       </div>
 
-      {err ? (
+      {homepageError || historyError ? (
         <div className="error-box">Could not load rates. Please try again.</div>
-      ) : !rates ? (
+      ) : homepageLoading || !rates || !history ? (
         <>
           <LineSkeleton height={90} />
           <div style={{ height: 12 }} />
