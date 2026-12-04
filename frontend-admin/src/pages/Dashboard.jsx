@@ -143,6 +143,11 @@ export default function Dashboard() {
       )}
 
       <div className="dash-grid" style={{ marginTop: 16 }}>
+        <Link to="/banners" className="dash-tile">
+          <div className="ico">▧</div>
+          <div className="lbl">Homepage Banners</div>
+          <div className="sub">Images, text &amp; slide order</div>
+        </Link>
         <Link to="/shop-settings" className="dash-tile">
           <div className="ico">⚙️</div>
           <div className="lbl">Shop Settings</div>
