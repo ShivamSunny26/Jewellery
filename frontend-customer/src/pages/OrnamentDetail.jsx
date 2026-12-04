@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from '../api.js'
+import { useHomepageData } from '../context/HomepageDataContext.jsx'
 import ModelViewer3D from '../components/ModelViewer3D.jsx'
 import { DetailSkeleton } from '../components/Skeletons.jsx'
 import { useToast } from '../components/Toasts.jsx'
@@ -13,8 +14,9 @@ export default function OrnamentDetail() {
   const toast = useToast()
   const wishlist = useWishlist()
   const [o, setO] = useState(null)
-  const [rates, setRates] = useState(null)
-  const [shop, setShop] = useState(null)
+  const { data: homepage } = useHomepageData()
+  const rates = homepage.rates
+  const shop = homepage.shopSettings
   const [err, setErr] = useState(null)
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
@@ -24,12 +26,10 @@ export default function OrnamentDetail() {
     setLoading(true)
     setErr(null)
     setO(null)
-    Promise.all([api.ornament(id), api.rates().catch(() => null), api.shopSettings().catch(() => null)])
-      .then(([ornament, rateData, shopData]) => {
+    api.ornament(id)
+      .then((ornament) => {
         if (cancelled) return
         setO(ornament)
-        setRates(rateData)
-        setShop(shopData)
         document.title = `${ornament.name} · Shree Om Jwellers`
         pushRecent({
           id: ornament.id,
