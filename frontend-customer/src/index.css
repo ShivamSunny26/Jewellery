@@ -878,3 +878,286 @@ a.brand { text-decoration: none; }
   .ornament-detail-hero .detail-photo { height: 520px; }
   .ornament-detail-panel { border-radius: 26px 26px 0 0; }
 }
+
+
+/* Figma implementation: Emerald Royale product detail */
+.ornament-detail-page {
+  padding-bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+  overflow: clip;
+  background: #f5f0e5;
+}
+.ornament-detail-hero {
+  height: 468px;
+  min-height: 0;
+  background: #14271f;
+}
+.ornament-detail-hero .detail-viewer,
+.ornament-detail-hero .detail-photo {
+  width: 100%;
+  height: 468px;
+  min-height: 0;
+}
+.ornament-detail-hero .detail-viewer {
+  position: relative;
+  background: radial-gradient(circle at 50% 42%, #35483a 0%, #12251b 76%);
+}
+.ornament-detail-hero .detail-photo {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+.ornament-detail-hero model-viewer {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.ornament-detail-hero .thumb-strip {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  justify-content: center;
+  padding: 8px 12px;
+  background: linear-gradient(transparent, rgba(8,18,13,.55));
+}
+.ornament-detail-hero .thumb {
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 8px;
+}
+.ornament-detail-toolbar {
+  top: 94px;
+  left: 18px;
+  right: 18px;
+}
+.detail-icon-control {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255,255,255,.15);
+  background: rgba(34,28,23,.42);
+  color: #fff;
+  font-size: 22px;
+}
+.detail-toolbar-actions { gap: 14px; }
+.detail-icon-control.is-saved { color: #e6c77d; }
+.detail-3d-label {
+  bottom: 68px;
+  left: 16px;
+}
+.ornament-detail-panel {
+  z-index: 3;
+  margin-top: -28px;
+  min-height: 480px;
+  overflow: visible;
+  border-radius: 0;
+  background: #fff;
+  color: #14241a;
+  box-shadow: 0 -10px 30px rgba(0,0,0,.08);
+}
+.ornament-detail-panel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -54px;
+  left: -5%;
+  width: 110%;
+  height: 110px;
+  border-radius: 50% 50% 0 0 / 48% 48% 0 0;
+  background: #fff;
+}
+.detail-floating-product {
+  position: absolute;
+  z-index: 5;
+  top: -64px;
+  left: 50%;
+  width: 140px;
+  height: 140px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(28,31,24,.10);
+}
+.detail-floating-product img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 7px;
+  object-fit: contain;
+}
+.detail-panel-content {
+  padding: 42px 24px 30px;
+}
+.detail-quick-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: 66px;
+  margin: 0 4px 18px;
+}
+.detail-quick-action {
+  width: 72px;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #26362b;
+  text-decoration: none;
+  cursor: pointer;
+}
+.detail-quick-action > span {
+  font-size: 27px;
+  line-height: 1;
+}
+.detail-quick-action > span.saved { color: #a88545; }
+.detail-quick-action small {
+  color: #858c85;
+  font-size: 10px;
+}
+.detail-eyebrow {
+  margin: 0 0 8px;
+  color: #a18143;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+.detail-panel-content h1 {
+  margin: 0;
+  color: #14241a;
+  font-family: var(--sans);
+  font-size: clamp(24px, 6.4vw, 28px);
+  font-weight: 650;
+  line-height: 1.2;
+}
+.detail-category {
+  margin: 7px 0 0;
+  color: #858c85;
+  font-size: 13px;
+}
+.detail-spec-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0 22px;
+}
+.detail-spec-card {
+  min-width: 0;
+  min-height: 108px;
+  gap: 5px;
+  padding: 14px;
+  border: 1px solid #e5e3d9;
+  border-radius: 14px;
+  background: #faf7f0;
+}
+.detail-spec-icon { color: #a88545; font-size: 19px; }
+.detail-spec-label {
+  color: #858c82;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .75px;
+}
+.detail-spec-card strong {
+  color: #17291c;
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 650;
+}
+.detail-description-block {
+  padding: 18px 0;
+  border-top: 1px solid #e5e3db;
+}
+.detail-description-block h2 {
+  margin: 0 0 9px;
+  color: #17291c;
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 650;
+}
+.detail-description-block p {
+  margin: 0;
+  color: #6e786e;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.ornament-detail-panel .making-note {
+  margin: 0 0 16px;
+  border-color: rgba(169,135,72,.22);
+  background: #f7f3e9;
+  color: #82652f;
+}
+.detail-enquiry-note {
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 16px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #edebe0;
+}
+.detail-enquiry-note > span { color: #a88545; font-size: 17px; }
+.detail-enquiry-note p {
+  margin: 0;
+  color: #576659;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.detail-secondary-actions {
+  gap: 8px;
+}
+.detail-secondary-btn {
+  min-height: 38px;
+  padding: 8px 11px;
+  border-color: #e5e3db;
+  color: #59665c;
+  font-size: 10px;
+}
+.detail-sticky-actions {
+  z-index: 46;
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  width: min(100%, 480px);
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid #e5e3db;
+  background: rgba(255,255,255,.97);
+}
+.detail-enquire-btn,
+.detail-whatsapp-btn {
+  min-height: 48px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+.detail-enquire-btn {
+  background: #b8944a;
+  color: #14241a;
+}
+.detail-whatsapp-btn {
+  padding: 0 13px;
+  border-color: #c4d9c4;
+  background: #e8f2e8;
+  color: #246338;
+}
+.app:has(.ornament-detail-page) .footer,
+.app:has(.ornament-detail-page) .bubbles,
+.app:has(.ornament-detail-page) .wa-fab { display: none; }
+@media (max-width: 360px) {
+  .detail-panel-content { padding-right: 18px; padding-left: 18px; }
+  .detail-spec-grid { gap: 8px; }
+  .detail-spec-card { padding: 11px; }
+  .detail-spec-label { font-size: 8px; }
+  .detail-enquire-btn, .detail-whatsapp-btn { font-size: 10px; padding-right: 9px; padding-left: 9px; }
+}
+@media (min-width: 600px) {
+  .ornament-detail-hero,
+  .ornament-detail-hero .detail-viewer,
+  .ornament-detail-hero .detail-photo { height: 520px; }
+  .ornament-detail-panel { border-radius: 0; }
+  .detail-sticky-actions { bottom: 0; }
+}
