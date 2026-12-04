@@ -28,6 +28,7 @@ function qs(params = {}) {
 
 export const api = {
   categories: () => request('/categories'),
+  banners: () => request('/banners'),
   ornaments: (params = {}) => request(`/ornaments${qs(params)}`),
   purities: () => request('/ornaments/purities'),
   ornament: (id) => request(`/ornaments/${id}`),
