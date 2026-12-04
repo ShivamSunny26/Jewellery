@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../api.js'
+import { useHomepageData } from '../context/HomepageDataContext.jsx'
 
 function formatTime(iso) {
   if (!iso) return '—'
@@ -33,19 +33,9 @@ function BubbleCard({ title, data, metal }) {
 }
 
 export default function RateBubbles() {
-  const [rates, setRates] = useState(null)
+  const { data: homepage } = useHomepageData()
+  const rates = homepage.rates
   const [open, setOpen] = useState(null)
-
-  useEffect(() => {
-    let active = true
-    const load = () =>
-      api.rates().then((r) => {
-        if (active) setRates(r)
-      }).catch(() => {})
-    load()
-    const id = setInterval(load, 5 * 60 * 1000)
-    return () => { active = false; clearInterval(id) }
-  }, [])
 
   return (
     <div className="bubbles">
