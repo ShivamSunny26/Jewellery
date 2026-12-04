@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import OrnamentCard from '../components/OrnamentCard.jsx'
 import { GridSkeleton } from '../components/Skeletons.jsx'
-import { getRecent } from '../lib/store.js'
+import { getRecent, removeRecent, subscribe } from '../lib/store.js'
 
 export default function Home() {
   const [cats, setCats] = useState([])
@@ -15,6 +15,7 @@ export default function Home() {
   useEffect(() => {
     document.title = 'Shree Om Jwellers — Gold & Silver Jewellery Catalogue'
     setRecent(getRecent())
+    const unsubscribe = subscribe(() => setRecent(getRecent()))
     Promise.all([
       api.categories(),
       api.ornaments({ sort: 'newest', page_size: 6 })
@@ -25,6 +26,7 @@ export default function Home() {
       })
       .catch((e) => setErr(e.message))
       .finally(() => setLoading(false))
+    return unsubscribe
   }, [])
 
   return (
@@ -57,14 +59,23 @@ export default function Home() {
           </div>
           <div className="recent-strip">
             {recent.map((r) => (
-              <Link key={r.id} to={`/ornament/${r.id}`} className="recent-item">
-                {r.thumbnail ? (
-                  <img src={r.thumbnail} alt={r.name} loading="lazy" />
-                ) : (
-                  <div className="card-fallback small" aria-hidden="true">SOJ</div>
-                )}
-                <span>{r.name}</span>
-              </Link>
+              <div key={r.id} className="recent-entry">
+                <button
+                  type="button"
+                  className="recent-remove"
+                  aria-label={`Remove ${r.name} from recently viewed`}
+                  title="Remove from recently viewed"
+                  onClick={() => removeRecent(r.id)}
+                >×</button>
+                <Link to={`/ornament/${r.id}`} className="recent-item">
+                  {r.thumbnail ? (
+                    <img src={r.thumbnail} alt={r.name} loading="lazy" />
+                  ) : (
+                    <div className="card-fallback small" aria-hidden="true">SOJ</div>
+                  )}
+                  <span>{r.name}</span>
+                </Link>
+              </div>
             ))}
           </div>
         </>
