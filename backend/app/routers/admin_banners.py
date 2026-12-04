@@ -23,6 +23,12 @@ ALLOWED_IMAGES = {
 }
 
 
+def _validate_button_link(value):
+    if value and not (value.startswith("/") and not value.startswith("//")) and not value.startswith("https://"):
+        raise HTTPException(status_code=422, detail="Button link must be a site path or an HTTPS URL.")
+    return value
+
+
 def _banner_out(banner: HomepageBanner):
     return {
         "id": banner.id,
@@ -46,6 +52,7 @@ def list_banners(db: Session = Depends(get_db)):
 
 @router.post("")
 def create_banner(payload: HomepageBannerCreate, db: Session = Depends(get_db)):
+    _validate_button_link(payload.button_link)
     if db.query(HomepageBanner).count() >= 5:
         raise HTTPException(status_code=400, detail="You can create up to 5 homepage banners.")
     banner = HomepageBanner(**payload.model_dump())
@@ -64,7 +71,10 @@ def update_banner(
     banner = db.query(HomepageBanner).filter(HomepageBanner.id == banner_id).first()
     if not banner:
         raise HTTPException(status_code=404, detail="Banner not found")
-    for key, value in payload.model_dump(exclude_unset=True).items():
+    data = payload.model_dump(exclude_unset=True)
+    if "button_link" in data:
+        _validate_button_link(data["button_link"])
+    for key, value in data.items():
         setattr(banner, key, value)
     db.commit()
     db.refresh(banner)
