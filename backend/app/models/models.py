@@ -124,3 +124,18 @@ class ShopSettings(Base):
     address_enabled = Column(Boolean, default=False, nullable=False)
     map_enabled = Column(Boolean, default=False, nullable=False)
     updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class HomepageBanner(Base):
+    __tablename__ = "homepage_banners"
+
+    id = Column(Integer, primary_key=True)
+    title = Column(String(150), nullable=False)
+    subtitle = Column(String(300), nullable=True)
+    button_text = Column(String(60), nullable=True)
+    button_link = Column(String(500), nullable=True)
+    image_url = Column(String(1000), nullable=True)
+    display_order = Column(Integer, default=0, nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False, index=True)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
