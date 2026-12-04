@@ -1,27 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { api } from '../api.js'
+import { useHomepageData } from '../context/HomepageDataContext.jsx'
 import OrnamentExplorer from '../components/OrnamentExplorer.jsx'
 
 export default function CategoryPage() {
   const { slug } = useParams()
-  const [cats, setCats] = useState([])
-  const [title, setTitle] = useState('')
-
-  useEffect(() => {
-    let cancelled = false
-    api.categories()
-      .then((all) => {
-        if (cancelled) return
-        setCats(all)
-        const match = all.find((c) => c.slug === slug)
-        setTitle(match ? match.name : slug.replace(/-/g, ' '))
-      })
-      .catch(() => setTitle(slug.replace(/-/g, ' ')))
-    return () => {
-      cancelled = true
-    }
-  }, [slug])
+  const { data: homepage } = useHomepageData()
+  const cats = homepage.categories
+  const match = cats.find((category) => category.slug === slug)
+  const title = match ? match.name : slug.replace(/-/g, ' ')
 
   useEffect(() => {
     document.title = `${title || 'Collection'} · Shree Om Jwellers`
