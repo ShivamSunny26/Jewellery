@@ -1800,3 +1800,121 @@ a.brand { text-decoration: none; }
   .home-mobile .home-hero-copy { padding-top: 30px; }
   .home-mobile .campaign-visual { height: 260px; }
 }
+
+
+/* =========================================================
+   MOBILE HORIZONTAL DISCOVERY: NEW ARRIVALS + CATEGORY RAILS
+   ========================================================= */
+.home-mobile .home-arrivals-section,
+.home-mobile .home-category-collection {
+  padding-top: 26px;
+}
+.home-mobile .home-arrivals-section .home-section-heading,
+.home-mobile .home-category-collection .home-section-heading {
+  align-items: end;
+  margin-bottom: 13px;
+}
+.home-mobile .home-section-heading > div { min-width: 0; }
+.home-mobile .home-section-heading .eyebrow {
+  margin: 0 0 5px;
+  color: #b99d61;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.15px;
+}
+.home-mobile .home-section-heading h2 {
+  font-size: 23px;
+}
+.home-mobile .home-product-strip {
+  display: flex;
+  gap: 11px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin-right: -18px;
+  padding: 0 18px 10px 0;
+  -webkit-overflow-scrolling: touch;
+}
+.home-mobile .home-product-strip::-webkit-scrollbar { display: none; }
+.home-mobile .home-product-strip > .card {
+  flex: 0 0 164px;
+  width: 164px;
+  min-width: 164px;
+  scroll-snap-align: start;
+  border-radius: 10px;
+}
+.home-mobile .home-product-strip > .card > img,
+.home-mobile .home-product-strip > .card > .card-fallback {
+  aspect-ratio: 1 / 1.12;
+}
+.home-mobile .home-category-collection {
+  padding-top: 19px;
+}
+.home-mobile .home-category-collection + .home-category-collection {
+  border-top: 1px solid rgba(217,188,120,.08);
+}
+.home-mobile .home-upcoming-section {
+  padding-top: 24px;
+}
+.home-mobile .home-upcoming-card {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 19px;
+  border: 1px solid rgba(217,188,120,.28);
+  border-radius: 11px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(184,148,69,.18), transparent 54%),
+    linear-gradient(135deg, #1b3828, #102219 78%);
+}
+.home-mobile .home-upcoming-card::after {
+  content: "✦";
+  position: absolute;
+  top: 9px;
+  right: 17px;
+  color: rgba(217,188,120,.16);
+  font-family: var(--serif);
+  font-size: 74px;
+  line-height: 1;
+  pointer-events: none;
+}
+.home-mobile .home-upcoming-kicker {
+  display: block;
+  margin-bottom: 8px;
+  color: #c9ae70;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+.home-mobile .home-upcoming-card h2 {
+  margin: 0;
+  color: #f5efe6;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 500;
+}
+.home-mobile .home-upcoming-card p {
+  max-width: 270px;
+  margin: 8px 0 14px;
+  color: #b4c0b5;
+  font-size: 11px;
+  line-height: 1.65;
+}
+.home-mobile .home-upcoming-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  color: #e0c783;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+.home-mobile .home-upcoming-card a span { font-size: 15px; }
+@media (max-width: 360px) {
+  .home-mobile .home-product-strip > .card {
+    flex-basis: 148px;
+    width: 148px;
+    min-width: 148px;
+  }
+}
