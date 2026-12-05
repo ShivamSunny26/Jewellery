@@ -127,6 +127,7 @@ class Query:
             .options(joinedload(Ornament.media), joinedload(Ornament.category))
             .filter(Ornament.is_visible.is_(True))
             .order_by(Ornament.created_at.desc(), Ornament.id.desc())
+            .limit(200)
             .all()
         )
         ornaments = visible_ornaments[:limit]
