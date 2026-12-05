@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
-import OrnamentCard from './OrnamentCard.jsx'
+import MasonryGrid from './MasonryGrid.jsx'
 import { GridSkeleton } from './Skeletons.jsx'
 
 const PAGE_SIZE = 12
@@ -127,9 +127,7 @@ export default function OrnamentExplorer({ category, q }) {
           </div>
         ) : (
           <>
-            <div className="grid">
-              {items.map((o) => <OrnamentCard key={o.id} o={o} />)}
-            </div>
+            <MasonryGrid items={items} />
             {page < meta.pages && (
               <button
                 className="load-more"
