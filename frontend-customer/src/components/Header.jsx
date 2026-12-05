@@ -2,15 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useHomepageData } from '../context/HomepageDataContext.jsx'
 
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-      <circle cx="11" cy="11" r="7" />
-      <line x1="16.5" y1="16.5" x2="21" y2="21" />
-    </svg>
-  )
-}
-
 export default function Header({ menuOpen, setMenuOpen }) {
   const { data: homepage } = useHomepageData()
   const cats = homepage.categories
@@ -38,11 +29,6 @@ export default function Header({ menuOpen, setMenuOpen }) {
           <small>JWELLERS</small>
         </Link>
         <div className="header-actions">
-          {location.pathname !== '/' && (
-            <Link to="/search" className="icon-btn" aria-label="Search the collection">
-              <SearchIcon />
-            </Link>
-          )}
           <button
             className="hamburger"
             aria-label="Open menu"
