@@ -38,9 +38,11 @@ export default function Header({ menuOpen, setMenuOpen }) {
           <small>JWELLERS</small>
         </Link>
         <div className="header-actions">
-          <Link to="/search" className="icon-btn" aria-label="Search the collection">
-            <SearchIcon />
-          </Link>
+          {location.pathname !== '/' && (
+            <Link to="/search" className="icon-btn" aria-label="Search the collection">
+              <SearchIcon />
+            </Link>
+          )}
           <button
             className="hamburger"
             aria-label="Open menu"
