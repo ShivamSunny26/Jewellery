@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useHomepageData } from '../context/HomepageDataContext.jsx'
 import OrnamentCard from '../components/OrnamentCard.jsx'
+import MasonryGrid from '../components/MasonryGrid.jsx'
 import { GridSkeleton } from '../components/Skeletons.jsx'
 import { getRecent, removeRecent, subscribe } from '../lib/store.js'
 
@@ -156,8 +157,8 @@ export default function Home() {
         {err ? (
           <div className="error-box">Could not load the collection. <button className="link-btn" onClick={() => window.location.reload()}>Retry</button></div>
         ) : loading ? <GridSkeleton count={4} /> : featured.length ? (
-          <div className="home-product-strip" aria-label="Trending jewellery">
-            {featured.slice(0, 10).map(item => <OrnamentCard key={item.id} o={item} />)}
+          <div className="home-masonry-collection" aria-label="Trending jewellery">
+            <MasonryGrid items={featured.slice(0, 10)} />
           </div>
         ) : <div className="empty">New designs are being prepared. Please visit us again.</div>}
       </section>
@@ -184,8 +185,8 @@ export default function Home() {
           <div><span>FRESH FROM OUR SHOWCASE</span><h2>New Arrivals</h2><p>New designs. Timeless feeling.</p><Link to="/search?sort=newest">EXPLORE NOW <b>→</b></Link></div>
           {featured[0]?.thumbnail_url && <img src={featured[0].thumbnail_url} alt="New jewellery designs" loading="lazy" />}
         </div>
-        <div className="home-product-strip" aria-label="New arrivals">
-          {featured.slice(0, 10).map(item => <OrnamentCard key={item.id} o={item} />)}
+        <div className="home-masonry-collection" aria-label="New arrivals">
+          <MasonryGrid items={featured.slice(0, 10)} />
         </div>
       </section>
 
