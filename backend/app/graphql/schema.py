@@ -64,8 +64,15 @@ class ShopSettingsType:
 
 
 @strawberry.type
+class CategoryCollectionType:
+    category: CategoryType
+    ornaments: list[OrnamentType]
+
+
+@strawberry.type
 class HomepageType:
     categories: list[CategoryType]
+    category_collections: list[CategoryCollectionType]
     newest_ornaments: list[OrnamentType]
     banners: list[BannerType]
     current_rates: CurrentRatesType
@@ -115,14 +122,31 @@ class Query:
             .order_by(Category.display_order, Category.name)
             .all()
         )
-        ornaments = (
+        visible_ornaments = (
             db.query(Ornament)
             .options(joinedload(Ornament.media), joinedload(Ornament.category))
             .filter(Ornament.is_visible.is_(True))
             .order_by(Ornament.created_at.desc(), Ornament.id.desc())
-            .limit(limit)
             .all()
         )
+        ornaments = visible_ornaments[:limit]
+        category_collections = []
+        for category in categories:
+            category_items = [
+                row for row in visible_ornaments
+                if row.category_id == category.id
+            ][:8]
+            if category_items:
+                category_collections.append(
+                    CategoryCollectionType(
+                        category=CategoryType(
+                            id=category.id,
+                            name=category.name,
+                            slug=category.slug,
+                        ),
+                        ornaments=[_ornament_card(row) for row in category_items],
+                    )
+                )
         banners = (
             db.query(HomepageBanner)
             .filter(
@@ -150,6 +174,7 @@ class Query:
                 CategoryType(id=row.id, name=row.name, slug=row.slug)
                 for row in categories
             ],
+            category_collections=category_collections,
             newest_ornaments=[_ornament_card(row) for row in ornaments],
             banners=[
                 BannerType(
