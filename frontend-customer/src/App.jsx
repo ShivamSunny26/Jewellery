@@ -34,12 +34,14 @@ function ScrollManager() {
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const location = useLocation()
+  const isOrnamentDetail = location.pathname.startsWith('/ornament/')
   return (
     <ToastProvider>
       <HomepageDataProvider>
-      <div className="app maxw">
+      <div className={`app maxw ${isOrnamentDetail ? 'app-product-detail' : ''}`}>
         <ScrollManager />
-        <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
+        {!isOrnamentDetail && <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} />}
         <main>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -53,10 +55,10 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
-        <Footer />
-        <BottomNav onMenuClick={() => setMenuOpen(true)} />
-        <RateBubbles />
-        <WhatsAppFab />
+        {!isOrnamentDetail && <Footer />}
+        {!isOrnamentDetail && <BottomNav onMenuClick={() => setMenuOpen(true)} />}
+        {!isOrnamentDetail && <RateBubbles />}
+        {!isOrnamentDetail && <WhatsAppFab />}
       </div>
       </HomepageDataProvider>
     </ToastProvider>
