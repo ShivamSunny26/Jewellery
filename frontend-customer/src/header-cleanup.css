@@ -1,0 +1,6 @@
+/* Keep the search form on the Shop page, but never show a search shortcut in the shared header. */
+.header .header-actions a[href="/search"],
+.header .header-actions a[href="/search/"],
+.header .header-actions button[aria-label*="search" i] {
+  display: none !important;
+}
