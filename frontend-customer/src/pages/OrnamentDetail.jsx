@@ -7,6 +7,7 @@ import { DetailSkeleton } from '../components/Skeletons.jsx'
 import { useToast } from '../components/Toasts.jsx'
 import { pushRecent, useWishlist } from '../lib/store.js'
 import { telLink, normalizeWhatsAppNumber, shopWhatsAppLink } from '../lib/shop.js'
+import './OrnamentDetail.css'
 
 export default function OrnamentDetail() {
   const { id } = useParams()
