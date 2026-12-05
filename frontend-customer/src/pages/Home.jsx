@@ -31,6 +31,9 @@ export default function Home() {
   }, [banners.length])
 
   const currentBanner = banners[activeBanner]
+  const rates = homepage.rates
+  const rateUpdated = rates?.gold?.updated_at || rates?.silver?.updated_at
+  const rateDate = rateUpdated ? new Date(rateUpdated).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : null
   const bannerLink = currentBanner?.button_link || '/search'
   const bannerCta = currentBanner?.button_text || 'Explore collection'
   const bannerContent = currentBanner ? (
@@ -65,10 +68,10 @@ export default function Home() {
       </div>
 
       <section className="home-hero-copy">
-        <p className="eyebrow">THE EMERALD EDIT · SHREE OM JWELLERS</p>
-        <h1>Jewellery that<br /><em>becomes your legacy.</em></h1>
+        <p className="eyebrow">THE EMERALD EDIT <span>✦</span> SHREE OM JWELLERS</p>
+        <h1>Elegance, crafted<br /><em>for every generation.</em></h1>
         <p className="hero-description">
-          Timeless craftsmanship for your most meaningful moments.
+          Discover timeless gold and silver designs, selected for life’s most meaningful moments.
         </p>
         <Link to="/search" className="hero-cta">EXPLORE COLLECTION <span>→</span></Link>
       </section>
@@ -115,6 +118,27 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="home-rates" aria-labelledby="home-rates-title">
+        <div className="home-rates-heading">
+          <div>
+            <p className="eyebrow">A DAILY GUIDE</p>
+            <h2 id="home-rates-title">Today’s precious metal rates</h2>
+          </div>
+          <Link to="/rates" aria-label="View rate history">HISTORY <span>→</span></Link>
+        </div>
+        <div className="home-rate-grid">
+          <article className="home-rate-card home-rate-gold">
+            <span className="home-rate-symbol">Au</span>
+            <div><span className="home-rate-label">GOLD</span><strong>{rates?.gold ? `₹${Number(rates.gold.rate_value).toLocaleString('en-IN')}` : 'Rate unavailable'}</strong><small>{rates?.gold?.unit || 'Rate not updated'}</small></div>
+          </article>
+          <article className="home-rate-card home-rate-silver">
+            <span className="home-rate-symbol">Ag</span>
+            <div><span className="home-rate-label">SILVER</span><strong>{rates?.silver ? `₹${Number(rates.silver.rate_value).toLocaleString('en-IN')}` : 'Rate unavailable'}</strong><small>{rates?.silver?.unit || 'Rate not updated'}</small></div>
+          </article>
+        </div>
+        <p className="home-rate-note">{rateDate ? `Last updated ${rateDate}` : 'Rates will appear here when updated by the store.'} · Please confirm the latest rate in store.</p>
+      </section>
+
       {recent.length > 0 && (
         <section className="home-section">
           <div className="home-section-heading">
@@ -146,7 +170,7 @@ export default function Home() {
 
       <section className="home-section featured-section">
         <div className="home-section-heading">
-          <h2>Curated for you</h2>
+          <h2>Discover the collection</h2>
           <Link to="/search">VIEW ALL <span>→</span></Link>
         </div>
         {err ? (
