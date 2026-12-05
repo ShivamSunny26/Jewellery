@@ -67,15 +67,6 @@ export default function Home() {
         </Link>
       </div>
 
-      <section className="home-hero-copy">
-        <p className="eyebrow">THE EMERALD EDIT <span>✦</span> SHREE OM JWELLERS</p>
-        <h1>Elegance, crafted<br /><em>for every generation.</em></h1>
-        <p className="hero-description">
-          Discover timeless gold and silver designs, selected for life’s most meaningful moments.
-        </p>
-        <Link to="/search" className="hero-cta">EXPLORE COLLECTION <span>→</span></Link>
-      </section>
-
       {currentBanner ? (
         <section className="homepage-carousel" aria-label="Featured collections">
           <div className="campaign-visual" key={currentBanner.id}>
