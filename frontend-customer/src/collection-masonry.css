@@ -1,0 +1,221 @@
+/* =========================================================
+   EMERALD ROYALE — RESPONSIVE MASONRY COLLECTION
+   Shared by Shop/Search, category collections and Wishlist.
+   ========================================================= */
+.collection-intro {
+  padding: 23px 16px 12px;
+}
+.collection-kicker {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--gold-2);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+.collection-intro h1 {
+  margin: 0;
+  color: var(--ivory);
+  font-family: var(--serif);
+  font-size: clamp(25px, 7vw, 30px);
+  font-weight: 500;
+  line-height: 1.16;
+}
+.collection-intro p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.collection-intro--category { padding-bottom: 10px; }
+
+.collection-search-form {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px 12px;
+}
+.collection-search-form .search-input {
+  min-width: 0;
+  min-height: 42px;
+  border-radius: 6px;
+  background: var(--bg-2);
+  border-color: rgba(217,188,120,.24);
+  font-size: 13px;
+}
+.collection-search-form .btn-gold {
+  min-height: 42px;
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.collection-category-rail {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 4px 16px 12px;
+  -webkit-overflow-scrolling: touch;
+}
+.collection-category-rail::-webkit-scrollbar { display: none; }
+.collection-category-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 8px 13px;
+  border: 1px solid rgba(217,188,120,.25);
+  border-radius: 24px;
+  background: var(--bg-2);
+  color: var(--ivory);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.collection-category-chip.active {
+  border-color: transparent;
+  background: var(--gold);
+  color: var(--bg);
+  font-weight: 700;
+}
+.collection-category-chip:focus-visible {
+  outline: 2px solid var(--gold-2);
+  outline-offset: 2px;
+}
+
+.collection-results .toolbar { padding: 5px 16px 0; }
+.collection-results .toolbar-row .count {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+.collection-results .sort-select {
+  min-height: 34px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--gold-2);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .7px;
+}
+.collection-results .fchips {
+  gap: 7px;
+  padding: 9px 0 2px;
+}
+.collection-results .fchip {
+  min-height: 31px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: var(--bg-2);
+  border-color: rgba(217,188,120,.22);
+  font-size: 10px;
+}
+.collection-results .fchip.active {
+  background: #3A4526;
+  border-color: rgba(217,188,120,.42);
+  color: var(--gold-2);
+}
+.collection-results .section { padding: 10px 16px 18px; }
+
+.masonry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.masonry-column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+.masonry-card {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(184,148,69,.22);
+  border-radius: 9px;
+  background: var(--bg-card);
+  color: var(--ivory);
+  text-decoration: none;
+}
+.masonry-card .masonry-photo {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  background: var(--bg-2);
+}
+.masonry-card--tall .masonry-photo { aspect-ratio: .785 / 1; }
+.masonry-card--short .masonry-photo { aspect-ratio: 1 / 1; }
+.masonry-card .card-fallback.masonry-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(217,188,120,.6);
+  font-family: var(--serif);
+  font-size: 22px;
+  letter-spacing: 2px;
+}
+.masonry-card .heart {
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(245,239,230,.1);
+  background: rgba(11,23,18,.82);
+  font-size: 17px;
+}
+.masonry-card .card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 67px;
+  padding: 10px 10px 11px;
+  background: var(--bg-card);
+}
+.masonry-card .card-body .cname {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--ivory);
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.masonry-card .card-body .cmeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.2;
+}
+.masonry-card .card-body .pill {
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: #3A4526;
+  color: var(--gold-2);
+  font-size: 10px;
+}
+.masonry-card:focus-visible {
+  outline: 2px solid var(--gold-2);
+  outline-offset: 2px;
+}
+.collection-wishlist-results { padding-top: 8px; }
+
+@media (max-width: 350px) {
+  .masonry-grid { gap: 9px; }
+  .masonry-column { gap: 9px; }
+  .masonry-card .card-body { padding: 8px; }
+  .masonry-card .card-body .cname { font-size: 14px; }
+}
