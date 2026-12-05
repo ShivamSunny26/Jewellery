@@ -70,7 +70,7 @@ export default function OrnamentExplorer({ category, q }) {
   const hasFilters = purities.length > 1
 
   return (
-    <>
+    <div className="collection-results">
       <div className="toolbar">
         <div className="toolbar-row">
           <span className="count">
@@ -140,6 +140,6 @@ export default function OrnamentExplorer({ category, q }) {
           </>
         )}
       </div>
-    </>
+    </div>
   )
 }
