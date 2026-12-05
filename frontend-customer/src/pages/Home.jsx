@@ -198,7 +198,6 @@ export default function Home() {
         <Link to="/search" className="home-styling-card">
           {featured[1]?.thumbnail_url && <img src={featured[1].thumbnail_url} alt="Shree Om jewellery styling inspiration" loading="lazy" />}
           <span className="home-styling-overlay" />
-          <span className="home-styling-play" aria-hidden="true">✦</span>
           <span className="home-styling-caption"><small>STYLE NOTES</small><strong>Every detail tells a story.</strong><b>DISCOVER THE COLLECTION ↗</b></span>
         </Link>
       </section>
