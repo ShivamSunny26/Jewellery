@@ -2,23 +2,24 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useWishlist } from '../lib/store.js'
 
-export default function OrnamentCard({ o }) {
+export default function OrnamentCard({ o, masonrySize }) {
   const { has, toggle } = useWishlist()
   const [broken, setBroken] = useState(false)
   const wished = has(o.id)
   const showImg = o.thumbnail_url && !broken
 
   return (
-    <Link to={`/ornament/${o.id}`} className="card">
+    <Link to={`/ornament/${o.id}`} className={`card${masonrySize ? ` masonry-card masonry-card--${masonrySize}` : ""}`}>
       {showImg ? (
         <img
           src={o.thumbnail_url}
           alt={o.name}
+          className={masonrySize ? "masonry-photo" : undefined}
           loading="lazy"
           onError={() => setBroken(true)}
         />
       ) : (
-        <div className="card-fallback" aria-hidden="true">SOJ</div>
+        <div className={`card-fallback${masonrySize ? " masonry-photo" : ""}`} aria-hidden="true">SOJ</div>
       )}
       <button
         type="button"
