@@ -44,8 +44,12 @@ function qs(params = {}) {
 
 const HOMEPAGE_QUERY = `
   query CustomerHomepage {
-    homepage(newestOrnamentsLimit: 6) {
+    homepage(newestOrnamentsLimit: 10) {
       categories { id name slug }
+      categoryCollections {
+        category { id name slug }
+        ornaments { id name category purity approxWeightGrams thumbnailUrl }
+      }
       newestOrnaments {
         id name category purity approxWeightGrams thumbnailUrl
       }
@@ -74,6 +78,17 @@ function normalizeHomepage(homepage) {
   const shop = homepage.shopSettings
   return {
     categories: homepage.categories || [],
+    categoryCollections: (homepage.categoryCollections || []).map(collection => ({
+      category: collection.category,
+      ornaments: (collection.ornaments || []).map(item => ({
+        id: item.id,
+        name: item.name,
+        category: item.category,
+        purity: item.purity,
+        approx_weight_grams: item.approxWeightGrams,
+        thumbnail_url: item.thumbnailUrl
+      }))
+    })),
     newestOrnaments: (homepage.newestOrnaments || []).map(item => ({
       id: item.id,
       name: item.name,
