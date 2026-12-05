@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import OrnamentCard from '../components/OrnamentCard.jsx'
+import MasonryGrid from '../components/MasonryGrid.jsx'
 import { useWishlist } from '../lib/store.js'
 
 export default function WishlistPage() {
@@ -12,14 +12,15 @@ export default function WishlistPage() {
 
   return (
     <>
-      <div className="page-head">
-        <h2>Your Wishlist</h2>
-        <p className="sub">
+      <section className="collection-intro collection-intro--category">
+        <span className="collection-kicker">YOUR PERSONAL SHORTLIST</span>
+        <h1>Your Wishlist</h1>
+        <p>
           {list.length
             ? `${list.length} saved piece${list.length === 1 ? '' : 's'} · stored on this device`
             : 'Saved on this device — no account needed.'}
         </p>
-      </div>
+      </section>
 
       {list.length === 0 ? (
         <div className="empty">
@@ -29,10 +30,8 @@ export default function WishlistPage() {
           </div>
         </div>
       ) : (
-        <div className="section">
-          <div className="grid">
-            {list.map((o) => <OrnamentCard key={o.id} o={o} />)}
-          </div>
+        <div className="section collection-wishlist-results">
+          <MasonryGrid items={list} />
         </div>
       )}
     </>
