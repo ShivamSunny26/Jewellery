@@ -159,10 +159,13 @@ export default function Home() {
         </section>
       )}
 
-      <section className="home-section featured-section">
+      <section className="home-section featured-section home-arrivals-section">
         <div className="home-section-heading">
-          <h2>Discover the collection</h2>
-          <Link to="/search">VIEW ALL <span>→</span></Link>
+          <div>
+            <p className="eyebrow">JUST ADDED TO OUR SHOWCASE</p>
+            <h2>New arrivals</h2>
+          </div>
+          <Link to="/search?sort=newest">VIEW ALL <span>→</span></Link>
         </div>
         {err ? (
           <div className="error-box">
@@ -172,12 +175,38 @@ export default function Home() {
         ) : loading ? (
           <GridSkeleton count={4} />
         ) : featured.length === 0 ? (
-          <div className="empty">Collection coming soon. Visit us in store.</div>
+          <div className="empty">New designs are being prepared. Please visit us again.</div>
         ) : (
-          <div className="grid">
+          <div className="home-product-strip" aria-label="New arrivals">
             {featured.map((ornament) => <OrnamentCard key={ornament.id} o={ornament} />)}
           </div>
         )}
+      </section>
+
+      {(homepage.categoryCollections || []).map((collection) => (
+        <section className="home-section home-category-collection" key={collection.category.id}>
+          <div className="home-section-heading">
+            <div>
+              <p className="eyebrow">EXPLORE BY STYLE</p>
+              <h2>{collection.category.name}</h2>
+            </div>
+            <Link to={`/category/${collection.category.slug}`}>VIEW ALL <span>→</span></Link>
+          </div>
+          <div className="home-product-strip" aria-label={collection.category.name + ' collection'}>
+            {collection.ornaments.map((ornament) => (
+              <OrnamentCard key={ornament.id} o={ornament} />
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <section className="home-section home-upcoming-section">
+        <div className="home-upcoming-card">
+          <span className="home-upcoming-kicker">A LITTLE MORE TO LOOK FORWARD TO</span>
+          <h2>Coming soon</h2>
+          <p>New designs are being prepared for our collection. Keep an eye on this space for the latest additions.</p>
+          <Link to="/search">EXPLORE THE CURRENT COLLECTION <span>→</span></Link>
+        </div>
       </section>
 
       <section className="home-trust">
