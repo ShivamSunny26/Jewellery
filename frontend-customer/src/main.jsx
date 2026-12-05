@@ -5,6 +5,7 @@ import App from './App.jsx'
 import './theme.css'
 import './index.css'
 import './header-cleanup.css'
+import './collection-masonry.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
