@@ -1161,3 +1161,9 @@ a.brand { text-decoration: none; }
   .ornament-detail-panel { border-radius: 0; }
   .detail-sticky-actions { bottom: 0; }
 }
+
+
+/* Mobile navigation: keep one menu trigger; bottom navigation owns it. */
+@media (max-width: 599px) {
+  .header .hamburger { display: none; }
+}
