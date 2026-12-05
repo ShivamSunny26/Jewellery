@@ -116,3 +116,119 @@
   .app-product-detail .detail-spec-grid { gap:8px; }
 }
 @media(min-width:600px) { .app-product-detail .ornament-detail-hero { height:520px; } }
+
+
+/* Emerald Royale palette alignment with the customer homepage */
+.app-product-detail,
+.app-product-detail main,
+.app-product-detail .ornament-detail-page {
+  background: #0b1712;
+  color: #f5efe6;
+}
+.app-product-detail .ornament-detail-hero {
+  background: #0b1712;
+}
+.app-product-detail .ornament-detail-hero .detail-viewer {
+  background: radial-gradient(circle at 50% 42%, #294332 0%, #12251b 72%, #0b1712 100%);
+}
+.app-product-detail .ornament-detail-toolbar .detail-icon-control {
+  border-color: rgba(217,188,120,.35);
+  background: rgba(11,23,18,.76);
+  color: #f5efe6;
+  box-shadow: 0 3px 14px rgba(0,0,0,.18);
+}
+.app-product-detail .ornament-detail-toolbar .detail-icon-control.is-saved {
+  color: #e2c27a;
+}
+.app-product-detail .ornament-detail-panel {
+  border: 1px solid rgba(217,188,120,.17);
+  border-bottom: 0;
+  background: linear-gradient(180deg, #14291e 0%, #0f2118 100%);
+  color: #f5efe6;
+  box-shadow: 0 -10px 32px rgba(0,0,0,.2);
+}
+.app-product-detail .detail-floating-product {
+  border: 1px solid rgba(217,188,120,.35);
+  background: #193326;
+  box-shadow: 0 8px 25px rgba(0,0,0,.35);
+}
+.app-product-detail .detail-floating-product img {
+  background: #193326;
+}
+.app-product-detail .detail-quick-action {
+  color: #f5efe6;
+}
+.app-product-detail .detail-quick-action>span.saved {
+  color: #e0c27d;
+}
+.app-product-detail .detail-quick-action small {
+  color: #a8b6aa;
+}
+.app-product-detail .detail-panel-content h1 {
+  color: #f5efe6;
+}
+.app-product-detail .detail-category {
+  color: #a8b6aa;
+}
+.app-product-detail .detail-spec-card {
+  border-color: rgba(217,188,120,.22);
+  background: linear-gradient(145deg, #1b3829, #14291e);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+}
+.app-product-detail .detail-spec-icon {
+  color: #d9bc78;
+}
+.app-product-detail .detail-spec-label {
+  color: #a8b6aa;
+}
+.app-product-detail .detail-spec-card strong {
+  color: #f5efe6;
+}
+.app-product-detail .detail-description-block {
+  border-top-color: rgba(217,188,120,.2);
+}
+.app-product-detail .detail-description-block h2 {
+  color: #f5efe6;
+}
+.app-product-detail .detail-description-block p {
+  color: #b4c0b5;
+}
+.app-product-detail .ornament-detail-panel .making-note {
+  border-color: rgba(217,188,120,.24);
+  background: rgba(184,148,69,.1);
+  color: #e0c27d;
+}
+.app-product-detail .detail-enquiry-note {
+  border: 1px solid rgba(217,188,120,.2);
+  background: #193326;
+}
+.app-product-detail .detail-enquiry-note>span {
+  color: #d9bc78;
+}
+.app-product-detail .detail-enquiry-note p {
+  color: #bdc8bd;
+}
+.app-product-detail .detail-sticky-actions {
+  border-top-color: rgba(217,188,120,.24);
+  background: rgba(11,23,18,.97);
+  box-shadow: 0 -8px 24px rgba(0,0,0,.3);
+  backdrop-filter: blur(14px);
+}
+.app-product-detail .detail-enquire-btn {
+  border: 1px solid #d9bc78;
+  background: linear-gradient(115deg, #b89445, #d9bc78);
+  color: #102017;
+}
+.app-product-detail .detail-whatsapp-btn {
+  border-color: rgba(111,191,143,.4);
+  background: #173a29;
+  color: #a9dfb8;
+}
+.app-product-detail .detail-secondary-btn {
+  border-color: rgba(217,188,120,.28);
+  background: #193326;
+  color: #e8d39e;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-product-detail * { scroll-behavior: auto !important; }
+}
