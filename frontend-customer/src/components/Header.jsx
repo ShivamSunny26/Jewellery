@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useHomepageData } from '../context/HomepageDataContext.jsx'
+import { useWishlist } from '../lib/store.js'
 
 export default function Header({ menuOpen, setMenuOpen }) {
   const { data: homepage } = useHomepageData()
+  const wishlist = useWishlist()
   const cats = homepage.categories || []
   const shopSettings = homepage.shopSettings
   const location = useLocation()
@@ -37,6 +39,12 @@ export default function Header({ menuOpen, setMenuOpen }) {
           <small>JWELLERS</small>
         </Link>
         <div className="header-actions">
+          <Link to="/wishlist" className="collection-header-wishlist" aria-label={`Open wishlist${wishlist.list.length ? `, ${wishlist.list.length} saved pieces` : ''}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z" />
+            </svg>
+            {wishlist.list.length > 0 && <span>{wishlist.list.length > 99 ? '99+' : wishlist.list.length}</span>}
+          </Link>
           <button
             className="hamburger"
             aria-label="Open menu"
