@@ -16,22 +16,23 @@ export default function CategoryPage() {
 
   return (
     <>
-      <div className="page-head">
-        <h2>{title}</h2>
-        <p className="sub">Handpicked pieces, available to view in store.</p>
-      </div>
-      <div className="chips">
-        {cats.map((c) => (
+      <section className="collection-intro collection-intro--category">
+        <span className="collection-kicker">THE SHREE OM EDIT</span>
+        <h1>{title}</h1>
+        <p>Handpicked pieces, available to view in store.</p>
+      </section>
+      <nav className="collection-category-rail" aria-label="Jewellery categories">
+        {cats.map((category) => (
           <Link
-            key={c.id}
-            to={`/category/${c.slug}`}
-            className={`chip ${c.slug === slug ? 'active' : ''}`}
+            key={category.id}
+            to={`/category/${category.slug}`}
+            className={`collection-category-chip ${category.slug === slug ? 'active' : ''}`}
           >
-            {c.name}
+            {category.name}
           </Link>
         ))}
-        <Link to="/search" className="chip">All</Link>
-      </div>
+        <Link to="/search" className="collection-category-chip">All pieces</Link>
+      </nav>
       <OrnamentExplorer category={slug} />
     </>
   )
