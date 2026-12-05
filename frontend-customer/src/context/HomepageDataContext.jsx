@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { api } from '../api.js'
 
 const HomepageDataContext = createContext({
-  data: { categories: [], newestOrnaments: [], banners: [], rates: null, shopSettings: null },
+  data: { categories: [], categoryCollections: [], newestOrnaments: [], banners: [], rates: null, shopSettings: null },
   loading: true,
   error: null
 })
@@ -10,6 +10,7 @@ const HomepageDataContext = createContext({
 export function HomepageDataProvider({ children }) {
   const [data, setData] = useState({
     categories: [],
+    categoryCollections: [],
     newestOrnaments: [],
     banners: [],
     rates: null,
