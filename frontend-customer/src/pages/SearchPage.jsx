@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useHomepageData } from '../context/HomepageDataContext.jsx'
 import OrnamentExplorer from '../components/OrnamentExplorer.jsx'
@@ -9,7 +9,6 @@ export default function SearchPage() {
   const categories = homepage.categories || []
   const q = params.get('q') || ''
   const [text, setText] = useState(q)
-  const inputRef = useRef(null)
 
   useEffect(() => {
     setText(q)
@@ -40,11 +39,10 @@ export default function SearchPage() {
         }}
       >
         <input
-          ref={inputRef}
           className="search-input"
           type="search"
           value={text}
-          placeholder="Try “gold ring”, “22K”…"
+          placeholder="Search jewellery, designs…"
           aria-label="Search ornaments"
           maxLength={60}
           onChange={(e) => setText(e.target.value)}
