@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useHomepageData } from '../context/HomepageDataContext.jsx'
 
 export default function Header({ menuOpen, setMenuOpen }) {
   const { data: homepage } = useHomepageData()
-  const cats = homepage.categories
+  const cats = homepage.categories || []
   const shopSettings = homepage.shopSettings
   const location = useLocation()
 
@@ -17,9 +17,17 @@ export default function Header({ menuOpen, setMenuOpen }) {
     const onKey = (event) => {
       if (event.key === 'Escape') setMenuOpen(false)
     }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKey)
+    }
   }, [menuOpen, setMenuOpen])
+
+  const closeMenu = () => setMenuOpen(false)
+  const linkClass = ({ isActive }) => `drawer-link${isActive ? ' active' : ''}`
 
   return (
     <>
@@ -42,32 +50,87 @@ export default function Header({ menuOpen, setMenuOpen }) {
 
       {menuOpen && (
         <>
-          <button className="drawer-mask" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
-          <div className="drawer" role="dialog" aria-modal="true" aria-label="Main menu">
+          <button className="drawer-mask" aria-label="Close menu" onClick={closeMenu} />
+          <aside className="drawer" role="dialog" aria-modal="true" aria-label="Main menu">
             <div className="drawer-heading">
-              <div className="brand">SHREE <span>OM</span><small>JWELLERS</small></div>
-              <button className="drawer-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>×</button>
+              <Link to="/" className="brand" aria-label="Shree Om Jwellers home" onClick={closeMenu}>
+                SHREE <span>OM</span><small>JWELLERS</small>
+              </Link>
+              <button className="drawer-close" aria-label="Close menu" onClick={closeMenu}>×</button>
             </div>
-            <nav>
-              <Link to="/" onClick={() => setMenuOpen(false)}>Home</Link>
-              <Link to="/search" onClick={() => setMenuOpen(false)}>Shop all jewellery</Link>
-              {cats.map((category) => (
-                <Link key={category.id} to={`/category/${category.slug}`} onClick={() => setMenuOpen(false)}>
-                  {category.name}
+
+            <div className="drawer-scroll">
+              <section className="drawer-section drawer-discover">
+                <p className="drawer-section-label">DISCOVER</p>
+                <div className="drawer-primary-links">
+                  <NavLink to="/" end className={linkClass} onClick={closeMenu}>
+                    <span className="drawer-link-icon">⌂</span><span>Home</span><span className="drawer-arrow">›</span>
+                  </NavLink>
+                  <NavLink to="/search" className={linkClass} onClick={closeMenu}>
+                    <span className="drawer-link-icon">⌕</span><span>Explore all jewellery</span><span className="drawer-arrow">›</span>
+                  </NavLink>
+                  <NavLink to="/wishlist" className={linkClass} onClick={closeMenu}>
+                    <span className="drawer-link-icon">♡</span><span>Your wishlist</span><span className="drawer-arrow">›</span>
+                  </NavLink>
+                </div>
+              </section>
+
+              <section className="drawer-section">
+                <div className="drawer-section-heading">
+                  <div>
+                    <p className="drawer-section-label">FIND YOUR STYLE</p>
+                    <h3>Shop by category</h3>
+                  </div>
+                  <span className="drawer-count">{cats.length} {cats.length === 1 ? 'category' : 'categories'}</span>
+                </div>
+                {cats.length > 0 ? (
+                  <div className="drawer-category-grid">
+                    {cats.map((category) => (
+                      <NavLink
+                        key={category.id}
+                        to={`/category/${category.slug}`}
+                        className={({ isActive }) => `drawer-category${isActive ? ' active' : ''}`}
+                        onClick={closeMenu}
+                      >
+                        <span>{category.name}</span><span aria-hidden="true">↗</span>
+                      </NavLink>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="drawer-empty">Categories will appear here when available.</p>
+                )}
+                <Link to="/search" className="drawer-view-all" onClick={closeMenu}>
+                  View complete collection <span>→</span>
                 </Link>
-              ))}
-              <Link to="/rates" onClick={() => setMenuOpen(false)}>Today's rates</Link>
-              <Link to="/wishlist" onClick={() => setMenuOpen(false)}>Wishlist</Link>
-              <Link to="/enquire" onClick={() => setMenuOpen(false)}>Enquire</Link>
-              {(shopSettings?.address_enabled || shopSettings?.map_enabled) && (
-                <Link to="/store" onClick={() => setMenuOpen(false)}>Visit our store</Link>
-              )}
-            </nav>
-            <div className="store-tag">
-              Premium gold &amp; silver ornaments.<br />
-              All purchases completed in-store.
+              </section>
+
+              <section className="drawer-section">
+                <p className="drawer-section-label">HELP & INFORMATION</p>
+                <div className="drawer-utility-grid">
+                  <NavLink to="/rates" className={linkClass} onClick={closeMenu}>
+                    <span className="drawer-link-icon">◈</span><span>Today's gold & silver rates</span><span className="drawer-arrow">›</span>
+                  </NavLink>
+                  <NavLink to="/enquire" className={linkClass} onClick={closeMenu}>
+                    <span className="drawer-link-icon">✉</span><span>Product enquiry</span><span className="drawer-arrow">›</span>
+                  </NavLink>
+                  {(shopSettings?.address_enabled || shopSettings?.map_enabled) && (
+                    <NavLink to="/store" className={linkClass} onClick={closeMenu}>
+                      <span className="drawer-link-icon">⌖</span><span>Visit our store</span><span className="drawer-arrow">›</span>
+                    </NavLink>
+                  )}
+                </div>
+              </section>
+
+              <div className="drawer-store-card">
+                <span className="drawer-store-mark">✦</span>
+                <div>
+                  <strong>Shree Om Jwellers</strong>
+                  <p>Discover timeless gold & silver craftsmanship.</p>
+                  <small>Purchases completed in-store</small>
+                </div>
+              </div>
             </div>
-          </div>
+          </aside>
         </>
       )}
     </>
