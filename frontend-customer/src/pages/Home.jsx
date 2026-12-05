@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useHomepageData } from '../context/HomepageDataContext.jsx'
-import OrnamentCard from '../components/OrnamentCard.jsx'
 import MasonryGrid from '../components/MasonryGrid.jsx'
 import { GridSkeleton } from '../components/Skeletons.jsx'
 import { getRecent, removeRecent, subscribe } from '../lib/store.js'
