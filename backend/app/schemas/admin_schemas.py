@@ -1,4 +1,6 @@
-﻿from typing import Optional
+"""Pydantic request and response schemas used by protected admin endpoints."""
+
+from typing import Optional
 
 from pydantic import BaseModel, Field
 

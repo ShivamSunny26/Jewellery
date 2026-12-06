@@ -1,4 +1,9 @@
-﻿from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+"""Admin authentication, profile, and password endpoints.
+
+HTTP endpoints live here; reusable database operations belong in app.crud.
+"""
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -8,6 +13,7 @@ from app.core.rate_limit import limiter
 from app.core.security import create_access_token, hash_password, verify_password
 from app.core.timeutils import utcnow
 from app.models.models import Admin
+from app.crud.admins import get_admin_by_username, update_admin
 from app.schemas.admin_schemas import AdminProfileUpdate, PasswordChange
 from app.schemas.schemas import AdminLogin, AdminProfile
 
@@ -20,7 +26,7 @@ def login(
 ):
     client_ip = request.client.host if request.client else "unknown"
     limiter.check(f"login:{client_ip}", limit=5, window_seconds=900)
-    admin = db.query(Admin).filter(Admin.username == payload.username).first()
+    admin = get_admin_by_username(db, payload.username)
     if not admin or not verify_password(payload.password, admin.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -37,8 +43,7 @@ def login(
         max_age=settings.JWT_EXPIRE_MINUTES * 60,
         path="/",
     )
-    admin.last_login_at = utcnow()
-    db.commit()
+    update_admin(db, admin, {"last_login_at": utcnow()})
     return admin
 
 
@@ -59,10 +64,8 @@ def update_me(
     admin: Admin = Depends(get_current_admin),
     db: Session = Depends(get_db),
 ):
-    admin.full_name = payload.full_name
-    db.commit()
-    db.refresh(admin)
-    return admin
+    # The CRUD layer owns the persistence step; the route controls authorization.
+    return update_admin(db, admin, {"full_name": payload.full_name})
 
 
 @router.post("/change-password")
@@ -84,6 +87,5 @@ def change_password(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="New password must differ from the current one",
         )
-    admin.password_hash = hash_password(payload.new_password)
-    db.commit()
+    update_admin(db, admin, {"password_hash": hash_password(payload.new_password)})
     return {"ok": True}

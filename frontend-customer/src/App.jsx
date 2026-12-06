@@ -36,6 +36,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
   const isOrnamentDetail = location.pathname.startsWith('/ornament/')
+  const isHomePage = location.pathname === '/'
   return (
     <ToastProvider>
       <HomepageDataProvider>
@@ -57,7 +58,7 @@ export default function App() {
         </main>
         {!isOrnamentDetail && <Footer />}
         {!isOrnamentDetail && <BottomNav onMenuClick={() => setMenuOpen(true)} />}
-        {!isOrnamentDetail && <RateBubbles />}
+        {isHomePage && <RateBubbles />}
         {!isOrnamentDetail && <WhatsAppFab />}
       </div>
       </HomepageDataProvider>
