@@ -23,7 +23,7 @@ function MetalCard({ title, info, color }) {
       <div className="rate-value">
         {info ? formatINR(info.rate_value) : '—'}
       </div>
-      <div className="rate-unit">{info ? info.unit : 'Rate not set yet'}</div>
+      <div className="rate-unit">{info ? 'Per 10 grams' : 'Rate not set yet'}</div>
       {info?.purity_reference && <div className="rate-purity">{info.purity_reference}</div>}
       {info && <div className="rate-updated">Updated {formatTime(info.updated_at)}</div>}
     </div>
@@ -64,7 +64,7 @@ export default function RatesPage() {
           </div>
 
           <div className="section">
-            <h3>Last 30 days</h3>
+            <h3>Last 30 days (per 10 grams)</h3>
             <div className="chart-card">
               {!history || (!history.gold.length && !history.silver.length) ? (
                 <div className="chart-empty">
