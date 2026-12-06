@@ -225,7 +225,7 @@ export default function Home() {
           <Link to="/rates" aria-label="View rate history">HISTORY <span>→</span></Link>
         </div>
         <div className="home-rate-grid">
-          <article className="home-rate-card home-rate-gold"><span className="home-rate-symbol">Au</span><div><span className="home-rate-label">GOLD</span><strong>{rates?.gold ? `₹${Math.round(Number(rates.gold.rate_value)).toLocaleString('en-IN')}` : 'Rate unavailable'}</strong><small>{rates?.gold ? 'Per 10 grams · 22K' : 'Rate not updated'}</small></div></article>
+          <article className="home-rate-card home-rate-gold"><span className="home-rate-symbol">Au</span><div><span className="home-rate-label">GOLD</span><strong>{rates?.gold ? `₹${Math.round(Number(rates.gold.rate_value)).toLocaleString('en-IN')}` : 'Rate unavailable'}</strong><small>{rates?.gold ? 'Per 10 grams · 18K' : 'Rate not updated'}</small></div></article>
           <article className="home-rate-card home-rate-silver"><span className="home-rate-symbol">Ag</span><div><span className="home-rate-label">SILVER</span><strong>{rates?.silver ? `₹${Math.round(Number(rates.silver.rate_value)).toLocaleString('en-IN')}` : 'Rate unavailable'}</strong><small>{rates?.silver ? 'Per 10 grams' : 'Rate not updated'}</small></div></article>
         </div>
         <p className="home-rate-note">{rateDate ? `Last updated ${rateDate}` : 'Rates will appear here when updated by the store.'} · Please confirm the latest rate in store.</p>
