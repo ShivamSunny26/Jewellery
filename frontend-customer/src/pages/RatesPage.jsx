@@ -24,8 +24,8 @@ function MetalCard({ title, info, color }) {
         {info ? formatINR(info.rate_value) : '—'}
       </div>
       <div className="rate-unit">{info ? 'Per 10 grams' : 'Rate not set yet'}</div>
-      {(title === 'Gold' ? '22K' : info?.purity_reference) && (
-        <div className="rate-purity">{title === 'Gold' ? '22K' : info.purity_reference}</div>
+      {(title === 'Gold' ? '18K' : info?.purity_reference) && (
+        <div className="rate-purity">{title === 'Gold' ? '18K' : info.purity_reference}</div>
       )}
       {info && <div className="rate-updated">Updated {formatTime(info.updated_at)}</div>}
     </div>
