@@ -16,14 +16,17 @@ function formatTime(iso) {
   )
 }
 
+const per10Grams = (value) => Number(value) * 10
+const historyPer10Grams = (points) => points.map(point => ({ ...point, rate_value: per10Grams(point.rate_value) }))
+
 function MetalCard({ title, info, color }) {
   return (
     <div className="rate-card" style={{ borderColor: color }}>
       <div className="rate-metal" style={{ color }}>{title}</div>
       <div className="rate-value">
-        {info ? formatINR(info.rate_value) : '—'}
+        {info ? formatINR(per10Grams(info.rate_value)) : '—'}
       </div>
-      <div className="rate-unit">{info ? info.unit : 'Rate not set yet'}</div>
+      <div className="rate-unit">{info ? 'Per 10 grams' : 'Rate not set yet'}</div>
       {info?.purity_reference && <div className="rate-purity">{info.purity_reference}</div>}
       {info && <div className="rate-updated">Updated {formatTime(info.updated_at)}</div>}
     </div>
@@ -38,7 +41,7 @@ export default function RatesPage() {
 
   useEffect(() => {
     document.title = `Today's Gold & Silver Rates · Shree Om Jwellers`
-    api.rateHistory(30).then(setHistory).catch((e) => setHistoryError(e.message))
+    api.rateHistory(30).then(data => setHistory({ gold: historyPer10Grams(data.gold || []), silver: historyPer10Grams(data.silver || []) })).catch((e) => setHistoryError(e.message))
   }, [])
 
   return (
@@ -64,7 +67,7 @@ export default function RatesPage() {
           </div>
 
           <div className="section">
-            <h3>Last 30 days</h3>
+            <h3>Last 30 days · Per 10 grams</h3>
             <div className="chart-card">
               {!history || (!history.gold.length && !history.silver.length) ? (
                 <div className="chart-empty">
@@ -81,7 +84,7 @@ export default function RatesPage() {
               )}
             </div>
             <p className="note">
-              Rates are indicative and may differ at the counter. Making charges,
+              Rates shown are per 10 grams and are indicative; they may differ at the counter. Making charges,
               stone charges and GST are extra.
             </p>
           </div>
