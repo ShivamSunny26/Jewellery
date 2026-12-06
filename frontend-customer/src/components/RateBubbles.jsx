@@ -9,7 +9,10 @@ function formatTime(iso) {
     ', ' + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
 }
 
-function BubbleCard({ title, data, metal }) {
+const per10Grams = (value) => Number(value) * 10
+const formatRate = (value) => `₹${Math.round(per10Grams(value)).toLocaleString('en-IN')}`
+
+function BubbleCard({ title, data }) {
   if (!data) {
     return (
       <div className="bubble-card">
@@ -21,8 +24,8 @@ function BubbleCard({ title, data, metal }) {
   return (
     <div className="bubble-card">
       <h4>{title}</h4>
-      <div className="rrow"><span className="k">Rate</span><span>₹{Number(data.rate_value).toLocaleString('en-IN')}</span></div>
-      <div className="rrow"><span className="k">Unit</span><span>{data.unit}</span></div>
+      <div className="rrow"><span className="k">Rate</span><span>{formatRate(data.rate_value)}</span></div>
+      <div className="rrow"><span className="k">Unit</span><span>Per 10 grams</span></div>
       {data.purity_reference && (
         <div className="rrow"><span className="k">Purity</span><span>{data.purity_reference}</span></div>
       )}
@@ -39,23 +42,23 @@ export default function RateBubbles() {
 
   return (
     <div className="bubbles">
-      {open === 'gold' && <BubbleCard title="Gold Rate" data={rates?.gold} metal="gold" />}
-      {open === 'silver' && <BubbleCard title="Silver Rate" data={rates?.silver} metal="silver" />}
+      {open === 'gold' && <BubbleCard title="Gold Rate" data={rates?.gold} />}
+      {open === 'silver' && <BubbleCard title="Silver Rate" data={rates?.silver} />}
       <button
         className={`bubble gold ${open === 'gold' ? 'active' : ''}`}
-        aria-label="Gold rate"
+        aria-label="Gold rate per 10 grams"
         onClick={() => setOpen(open === 'gold' ? null : 'gold')}
       >
-        <small>Gold</small>
-        {rates?.gold ? `₹${Math.round(rates.gold.rate_value)}` : '₹--'}
+        <small>Gold · 10g</small>
+        {rates?.gold ? formatRate(rates.gold.rate_value) : '₹--'}
       </button>
       <button
         className={`bubble silver ${open === 'silver' ? 'active' : ''}`}
-        aria-label="Silver rate"
+        aria-label="Silver rate per 10 grams"
         onClick={() => setOpen(open === 'silver' ? null : 'silver')}
       >
-        <small>Silver</small>
-        {rates?.silver ? `₹${rates.silver.rate_value}` : '₹--'}
+        <small>Silver · 10g</small>
+        {rates?.silver ? formatRate(rates.silver.rate_value) : '₹--'}
       </button>
     </div>
   )
