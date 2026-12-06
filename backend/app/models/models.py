@@ -1,4 +1,10 @@
-﻿from sqlalchemy import (
+"""SQLAlchemy table definitions for the jewellery store.
+
+Relationships are declared here so CRUD queries can load related records with
+joinedload and application code can navigate ORM relationships naturally.
+"""
+
+from sqlalchemy import (
     Boolean,
     Column,
     DateTime,
@@ -16,6 +22,7 @@ from app.core.timeutils import utcnow
 
 
 class Admin(Base):
+    """Administrator account and authentication metadata."""
     __tablename__ = "admins"
 
     id = Column(Integer, primary_key=True)
@@ -29,6 +36,7 @@ class Admin(Base):
 
 
 class Category(Base):
+    """A customer-facing jewellery category such as rings or necklaces."""
     __tablename__ = "categories"
 
     id = Column(Integer, primary_key=True)
@@ -43,6 +51,7 @@ class Category(Base):
 
 
 class Ornament(Base):
+    """A jewellery catalogue item; customer display uses weight and purity, not price."""
     __tablename__ = "ornaments"
 
     id = Column(Integer, primary_key=True)
@@ -68,6 +77,7 @@ class Ornament(Base):
 
 
 class OrnamentMedia(Base):
+    """An uploaded photo or 3D model associated with an ornament."""
     __tablename__ = "ornament_media"
 
     id = Column(Integer, primary_key=True)
@@ -81,6 +91,7 @@ class OrnamentMedia(Base):
 
 
 class Rate(Base):
+    """A historical or currently active gold/silver rate set by an admin."""
     __tablename__ = "rates"
 
     id = Column(Integer, primary_key=True)
@@ -96,6 +107,7 @@ class Rate(Base):
 
 
 class Enquiry(Base):
+    """A customer enquiry optionally linked to a catalogue ornament."""
     __tablename__ = "enquiries"
 
     id = Column(Integer, primary_key=True)
@@ -114,6 +126,7 @@ class Enquiry(Base):
 
 
 class ShopSettings(Base):
+    """Singleton configuration for public shop contact and location details."""
     __tablename__ = "shop_settings"
 
     id = Column(Integer, primary_key=True, default=1)
@@ -127,6 +140,7 @@ class ShopSettings(Base):
 
 
 class HomepageBanner(Base):
+    """A homepage carousel slide managed from the admin panel."""
     __tablename__ = "homepage_banners"
 
     id = Column(Integer, primary_key=True)

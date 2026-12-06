@@ -1,4 +1,6 @@
-﻿from datetime import datetime
+"""Pydantic schemas for public API requests and responses."""
+
+from datetime import datetime
 from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field

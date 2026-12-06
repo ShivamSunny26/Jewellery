@@ -1,3 +1,5 @@
+"""Strawberry GraphQL types and resolvers for aggregated customer homepage data."""
+
 from datetime import datetime
 from typing import Optional
 
