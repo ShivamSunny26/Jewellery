@@ -1,1 +1,0 @@
-"""Database access functions used by the API and background tasks."""\n

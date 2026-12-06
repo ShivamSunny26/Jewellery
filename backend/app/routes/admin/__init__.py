@@ -1,1 +1,0 @@
-"""Authenticated administration endpoints."""\n
