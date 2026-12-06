@@ -1,1 +1,1 @@
-"""FastAPI endpoint modules grouped by access level."""\n
+"""FastAPI endpoint modules grouped by access level."""
