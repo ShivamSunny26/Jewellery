@@ -11,7 +11,7 @@ function formatTime(iso) {
 
 const formatRate = (value) => `₹${Math.round(Number(value)).toLocaleString('en-IN')}`
 
-function BubbleCard({ title, data }) {
+function BubbleCard({ title, data, purity }) {
   if (!data) {
     return (
       <div className="bubble-card">
@@ -25,8 +25,8 @@ function BubbleCard({ title, data }) {
       <h4>{title}</h4>
       <div className="rrow"><span className="k">Rate</span><span>{formatRate(data.rate_value)}</span></div>
       <div className="rrow"><span className="k">Unit</span><span>Per 10 grams</span></div>
-      {data.purity_reference && (
-        <div className="rrow"><span className="k">Purity</span><span>{data.purity_reference}</span></div>
+      {purity && (
+        <div className="rrow"><span className="k">Purity</span><span>{purity}</span></div>
       )}
       <div className="upd">Updated: {formatTime(data.updated_at)}</div>
       <Link to="/rates" className="rate-more">View rate chart →</Link>
@@ -41,8 +41,8 @@ export default function RateBubbles() {
 
   return (
     <div className="bubbles">
-      {open === 'gold' && <BubbleCard title="Gold Rate" data={rates?.gold} />}
-      {open === 'silver' && <BubbleCard title="Silver Rate" data={rates?.silver} />}
+      {open === 'gold' && <BubbleCard title="Gold Rate" data={rates?.gold} purity="22K" />}
+      {open === 'silver' && <BubbleCard title="Silver Rate" data={rates?.silver} purity={rates?.silver?.purity_reference} />}
       <button
         className={`bubble gold ${open === 'gold' ? 'active' : ''}`}
         aria-label="Gold rate per 10 grams"
