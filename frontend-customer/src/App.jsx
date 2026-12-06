@@ -9,7 +9,6 @@ import SearchPage from './pages/SearchPage.jsx'
 import RatesPage from './pages/RatesPage.jsx'
 import WishlistPage from './pages/WishlistPage.jsx'
 import NotFound from './pages/NotFound.jsx'
-import RateBubbles from './components/RateBubbles.jsx'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import BottomNav from './components/BottomNav.jsx'
@@ -36,7 +35,6 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
   const isOrnamentDetail = location.pathname.startsWith('/ornament/')
-  const isHomePage = location.pathname === '/'
   return (
     <ToastProvider>
       <HomepageDataProvider>
@@ -58,7 +56,6 @@ export default function App() {
         </main>
         {!isOrnamentDetail && <Footer />}
         {!isOrnamentDetail && <BottomNav onMenuClick={() => setMenuOpen(true)} />}
-        {isHomePage && <RateBubbles />}
         {!isOrnamentDetail && <WhatsAppFab />}
       </div>
       </HomepageDataProvider>
