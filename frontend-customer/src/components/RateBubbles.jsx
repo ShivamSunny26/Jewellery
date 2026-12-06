@@ -9,8 +9,7 @@ function formatTime(iso) {
     ', ' + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
 }
 
-const per10Grams = (value) => Number(value) * 10
-const formatRate = (value) => `₹${Math.round(per10Grams(value)).toLocaleString('en-IN')}`
+const formatRate = (value) => `₹${Math.round(Number(value)).toLocaleString('en-IN')}`
 
 function BubbleCard({ title, data }) {
   if (!data) {
