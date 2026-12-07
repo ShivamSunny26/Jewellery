@@ -13,7 +13,6 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
-from app.core.database import engine
 from app.graphql.schema import graphql_router
 from app.routes import health
 from app.routes.admin import (
