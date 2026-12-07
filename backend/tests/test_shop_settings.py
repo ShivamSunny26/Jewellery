@@ -1,4 +1,3 @@
-from app.core.database import SessionLocal
 from app.models.models import ShopSettings
 
 
@@ -67,6 +66,7 @@ def test_clearing_whatsapp_number_disables_public_contact(admin_client):
     public = admin_client.get(f"{API}/shop-settings").json()
     assert public["whatsapp_number"] is None
     assert public["whatsapp_enabled"] is False
+
 
 def test_homepage_creates_default_shop_settings_when_row_is_missing(client, db):
     response = client.post(
