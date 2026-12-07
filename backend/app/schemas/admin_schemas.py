@@ -1,8 +1,9 @@
 """Pydantic request and response schemas used by protected admin endpoints."""
 
+import re
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class AdminCategoryCreate(BaseModel):
@@ -72,8 +73,6 @@ class AdminProfileUpdate(BaseModel):
     full_name: Optional[str] = Field(default=None, max_length=100)
 
 
-from pydantic import field_validator
-
 class ShopSettingsUpdate(BaseModel):
     whatsapp_number: Optional[str] = Field(default=None, max_length=20)
     whatsapp_enabled: bool = False
@@ -82,12 +81,36 @@ class ShopSettingsUpdate(BaseModel):
     address_enabled: bool = False
     map_enabled: bool = False
 
+    @field_validator("whatsapp_number")
+    @classmethod
+    def normalize_whatsapp_number(cls, value):
+        if value is None or not value.strip():
+            return None
+
+        digits = re.sub(r"\\D", "", value)
+        if digits.startswith("00"):
+            digits = digits[2:]
+        # Accept common Indian local formats as well as international E.164 input.
+        if len(digits) == 11 and digits.startswith("0"):
+            digits = digits[1:]
+        if len(digits) == 10:
+            digits = "91" + digits
+        if not 11 <= len(digits) <= 15:
+            raise ValueError("Enter a valid WhatsApp number with country code")
+        return digits
+
     @field_validator("maps_url")
     @classmethod
     def validate_maps_url(cls, value):
         if value and not value.strip().lower().startswith(("https://", "http://")):
             raise ValueError("Maps URL must start with http:// or https://")
         return value
+
+    @model_validator(mode="after")
+    def disable_whatsapp_without_number(self):
+        if not self.whatsapp_number:
+            self.whatsapp_enabled = False
+        return self
 
 
 class HomepageBannerCreate(BaseModel):
