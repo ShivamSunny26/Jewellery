@@ -171,7 +171,8 @@ class Query:
             .filter(Rate.metal == "silver", Rate.is_active.is_(True))
             .first()
         )
-        # The homepage must always receive a settings object. Older databases may\n        # not have had the singleton row created yet.\n        settings = get_or_create_settings(db)
+        # Ensure legacy databases also return a settings object to the customer UI.
+        settings = get_or_create_settings(db)
 
         return HomepageType(
             categories=[
@@ -196,21 +197,17 @@ class Query:
                 gold=_rate_info(gold),
                 silver=_rate_info(silver),
             ),
-            shop_settings=(
-                ShopSettingsType(
-                    whatsapp_number=(
-                        settings.whatsapp_number if settings.whatsapp_enabled else None
-                    ),
-                    whatsapp_enabled=settings.whatsapp_enabled,
-                    shop_address=(
-                        settings.shop_address if settings.address_enabled else None
-                    ),
-                    maps_url=settings.maps_url if settings.map_enabled else None,
-                    address_enabled=settings.address_enabled,
-                    map_enabled=settings.map_enabled,
-                )
-                if settings
-                else None
+            shop_settings=ShopSettingsType(
+                whatsapp_number=(
+                    settings.whatsapp_number if settings.whatsapp_enabled else None
+                ),
+                whatsapp_enabled=settings.whatsapp_enabled,
+                shop_address=(
+                    settings.shop_address if settings.address_enabled else None
+                ),
+                maps_url=settings.maps_url if settings.map_enabled else None,
+                address_enabled=settings.address_enabled,
+                map_enabled=settings.map_enabled,
             ),
         )
 
