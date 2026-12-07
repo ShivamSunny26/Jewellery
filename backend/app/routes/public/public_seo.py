@@ -19,12 +19,12 @@ Sitemap: {base}/sitemap.xml
 @router.get("/robots.txt")
 def robots_txt():
     """Tell crawlers which areas are public and where to find the sitemap."""
-    return Response(content=ROBOTS_TEMPLATE.format(base=settings.PUBLIC_BASE_URL.rstrip("/")), media_type="text/plain")
+    return Response(content=ROBOTS_TEMPLATE.format(base=(settings.FRONTEND_BASE_URL or settings.PUBLIC_BASE_URL).rstrip("/")), media_type="text/plain")
 
 @router.get("/sitemap.xml")
 def sitemap_xml(db: Session = Depends(get_db)):
     """Build a sitemap from static pages, categories, and visible ornaments."""
-    base = settings.PUBLIC_BASE_URL.rstrip("/")
+    base = (settings.FRONTEND_BASE_URL or settings.PUBLIC_BASE_URL).rstrip("/")
     paths = ["/", "/rates", "/store", "/enquire"]
     paths.extend(f"/category/{category.slug}" for category in list_categories(db))
     paths.extend(f"/ornament/{ornament_id}" for ornament_id in list_visible_ornament_ids(db))
