@@ -3,26 +3,43 @@ const API = import.meta.env.VITE_API_URL
     ? 'https://jewellery-ctnt.onrender.com/api/v1'
     : '/api/v1')
 
-async function request(path, options = {}) {
-  const res = await fetch(`${API}${path}`, {
-    credentials: 'include',
-    headers: options.body instanceof FormData
-      ? undefined
-      : { 'Content-Type': 'application/json' },
-    ...options
-  })
-  if (res.status === 401) {
-    window.dispatchEvent(new Event('auth:401'))
-    const err = new Error('Not authenticated')
-    err.status = 401
+async function request(path, options = {}, timeoutMs = 30000) {
+  const controller = new AbortController()
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs)
+
+  try {
+    const res = await fetch(`${API}${path}`, {
+      credentials: 'include',
+      ...options,
+      signal: controller.signal,
+      headers: options.body instanceof FormData
+        ? options.headers
+        : { 'Content-Type': 'application/json', ...options.headers }
+    })
+
+    if (res.status === 401) {
+      window.dispatchEvent(new Event('auth:401'))
+      const err = new Error('Not authenticated. Please sign in again.')
+      err.status = 401
+      throw err
+    }
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}))
+      throw new Error(body.detail || `Request failed (${res.status})`)
+    }
+    if (res.status === 204) return null
+    return res.json()
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('The server did not respond within 30 seconds. Please try again; if this continues, check the backend service.')
+    }
+    if (err instanceof TypeError) {
+      throw new Error('Could not reach the backend. Check the backend service and your internet connection.')
+    }
     throw err
+  } finally {
+    window.clearTimeout(timeoutId)
   }
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}))
-    throw new Error(body.detail || 'Request failed')
-  }
-  if (res.status === 204) return null
-  return res.json()
 }
 
 export const api = {
