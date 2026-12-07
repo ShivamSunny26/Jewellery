@@ -11,6 +11,7 @@ import Enquiries from './pages/Enquiries.jsx'
 import Account from './pages/Account.jsx'
 import ShopSettings from './pages/ShopSettings.jsx'
 import Banners from './pages/Banners.jsx'
+import InstallApp from './components/InstallApp.jsx'
 
 function AuthGuard({ children }) {
   const [status, setStatus] = useState('loading')
@@ -64,6 +65,7 @@ export default function App() {
         <header className="ahead">
           <Link to="/" className="brand">Shree <span>Om</span> Jwellers</Link>
           <div className="who">
+            <InstallApp />
             <Link to="/account" className="who-link" title="Account settings">
               {admin?.username || 'Admin'}
               {admin?.full_name ? ` (${admin.full_name})` : ''}
