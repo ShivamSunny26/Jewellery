@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 
 const blank = {
@@ -159,7 +158,6 @@ export default function Banners() {
 
   return (
     <div className="page-pad">
-      <Link to="/" className="back-btn">← Dashboard</Link>
       <h2 className="page-title">Homepage Banners</h2>
       <p className="banner-help">Manage up to five slides shown on the customer homepage. Each slide can have its own image, text and destination.</p>
       <div className="banner-count">{items.length} / 5 slides used</div>
