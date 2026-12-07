@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session, joinedload
 from strawberry.fastapi import GraphQLRouter
 
 from app.core.database import get_db
-from app.models.models import Category, HomepageBanner, Ornament, Rate, ShopSettings
+from app.models.models import Category, HomepageBanner, Ornament, Rate
+from app.crud.shop_settings import get_or_create_settings
 
 
 @strawberry.type
@@ -170,7 +171,7 @@ class Query:
             .filter(Rate.metal == "silver", Rate.is_active.is_(True))
             .first()
         )
-        settings = db.query(ShopSettings).filter(ShopSettings.id == 1).first()
+        # The homepage must always receive a settings object. Older databases may\n        # not have had the singleton row created yet.\n        settings = get_or_create_settings(db)
 
         return HomepageType(
             categories=[
