@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api.js'
+import InstallApp from '../components/InstallApp.jsx'
 
 export default function Login({ onLogin }) {
   const [username, setUsername] = useState('')
@@ -27,6 +28,9 @@ export default function Login({ onLogin }) {
     <div className="login-card">
       <div className="login-brand">Shree <span>Om</span> Jwellers</div>
       <div className="login-sub">Admin Panel</div>
+      <div style={{ display: 'flex', justifyContent: 'center', margin: '0 0 18px' }}>
+        <InstallApp />
+      </div>
       <div className="form-card">
         <form onSubmit={submit}>
           {err && <div className="msg-err" style={{ marginBottom: '12px' }}>{err}</div>}
