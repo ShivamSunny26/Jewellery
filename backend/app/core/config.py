@@ -56,7 +56,10 @@ class Settings:
     MEDIA_STORAGE_BACKEND: str = os.getenv("MEDIA_STORAGE_BACKEND", "local").strip().lower()
     MAX_PHOTO_MB: int = int(os.getenv("MAX_PHOTO_MB", "5"))
     MAX_MODEL_MB: int = int(os.getenv("MAX_MODEL_MB", "15"))
+    # Public API origin is used for uploaded media URLs only.
     PUBLIC_BASE_URL: str = os.getenv("PUBLIC_BASE_URL", "http://localhost:8000").strip().rstrip("/")
+    # Customer website origin is used for canonical URLs and the XML sitemap.
+    FRONTEND_BASE_URL: str = os.getenv("FRONTEND_BASE_URL", "").strip().rstrip("/")
 
     # --- Supabase Storage ---
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
@@ -98,7 +101,9 @@ def _validate(s: Settings) -> None:
         if not s.COOKIE_SECURE:
             errors.append("COOKIE_SECURE must be true in production")
         if not s.PUBLIC_BASE_URL.startswith("https://") or "localhost" in s.PUBLIC_BASE_URL:
-            errors.append("PUBLIC_BASE_URL must be your public https URL")
+            errors.append("PUBLIC_BASE_URL must be your public https API URL")
+        if not s.FRONTEND_BASE_URL.startswith("https://") or "localhost" in s.FRONTEND_BASE_URL:
+            errors.append("FRONTEND_BASE_URL must be your public https customer website URL")
         if s.MEDIA_STORAGE_BACKEND == "cloudinary":
             if not s.CLOUDINARY_CLOUD_NAME:
                 errors.append("CLOUDINARY_CLOUD_NAME is required")
