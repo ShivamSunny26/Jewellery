@@ -267,3 +267,84 @@ button { font-family: inherit; }
   .ahead .who-link { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .logout-btn { margin-left: 2px; }
 }
+
+/* Executive Navy admin application shell */
+:root {
+  --bg: #111C2D;
+  --bg-2: #17253A;
+  --bg-card: #1D2C42;
+  --gold: #8FAFCB;
+  --gold-2: #C4D5E5;
+  --ivory: #F1F5F9;
+  --muted: #9EADBF;
+  --danger: #E18484;
+  --success: #7FC6A5;
+}
+html, body, #root { min-height: 100%; background: var(--bg); color: var(--ivory); }
+.admin-shell { min-height: 100vh; width: 100%; }
+.wrap { max-width: none; width: 100%; min-height: 100vh; }
+.ahead {
+  min-height: 68px; padding: 12px clamp(16px, 4vw, 48px);
+  background: rgba(17,28,45,.96); border-bottom: 1px solid rgba(175,196,216,.16);
+}
+.ahead .brand { font-family: var(--sans); font-size: 18px; letter-spacing: -.3px; }
+.ahead .brand span { color: var(--gold-2); }
+.ahead .brand small { margin-left: 8px; color: var(--muted); font: 700 10px var(--sans); letter-spacing: 1.5px; }
+.ahead .who { gap: 14px; }
+.who-link { color: var(--ivory) !important; }
+.logout-btn { color: var(--muted); }
+.admin-nav {
+  position: sticky; top: 0; z-index: 35; display: flex; align-items: center; gap: 7px;
+  padding: 10px clamp(12px, 4vw, 48px); overflow-x: auto; white-space: nowrap;
+  background: #16243A; border-bottom: 1px solid rgba(175,196,216,.14);
+  scrollbar-width: thin;
+}
+.admin-nav-link {
+  display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
+  padding: 10px 13px; border: 1px solid transparent; border-radius: 9px;
+  color: #B5C2D1; font-size: 13px; font-weight: 600; transition: .18s ease;
+}
+.admin-nav-link span { color: #AFC4D8; font-size: 16px; }
+.admin-nav-link:hover { background: rgba(175,196,216,.08); color: #fff; }
+.admin-nav-link.active { color: #F7FAFC; background: rgba(175,196,216,.13); border-color: rgba(175,196,216,.28); }
+.admin-nav-link.active span { color: #D6E5F2; }
+.admin-main { width: min(100%, 1180px); margin: 0 auto; padding: 22px clamp(12px, 3vw, 28px) 40px; min-height: calc(100vh - 150px); }
+.admin-main .page-pad { padding: 0; }
+.page-title { font-family: var(--sans); font-size: 23px; font-weight: 700; letter-spacing: -.4px; }
+.form-card, .panel, .stat-card, .dash-tile, .list-item {
+  background: var(--bg-card); border-color: rgba(175,196,216,.17); box-shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+.field input, .field textarea, .field select { background: #142238; border-color: rgba(175,196,216,.24); }
+.btn-primary, .btn-gold-sm {
+  background: linear-gradient(135deg, #AFC4D8, #D3E0EB); color: #142238;
+}
+.btn-secondary, .btn-ghost-sm { border-color: rgba(175,196,216,.42); color: var(--ivory); }
+.btn-danger-sm { background: rgba(225,132,132,.14); color: var(--danger); }
+.toggle input:checked + .slider { background: #AFC4D8; }
+.toggle input:checked + .slider::before { background: #17253A; }
+.spinner { border-color: rgba(175,196,216,.2); border-top-color: #C4D5E5; }
+.back-btn, .link-sm { color: var(--gold-2); }
+.msg-ok { background: rgba(127,198,165,.13); color: var(--success); }
+.msg-err { background: rgba(225,132,132,.13); color: var(--danger); }
+.afoot { border-top: 1px solid rgba(175,196,216,.1); }
+.login-main { max-width: 480px; margin: 0 auto; }
+.install-btn { color: #D6E5F2; border-color: rgba(175,196,216,.45); background: rgba(175,196,216,.09); }
+.install-help { background: #1D2C42; border-color: rgba(175,196,216,.35); }
+.install-help strong, .install-help > button { color: #D6E5F2; }
+.banner-status.on { color: var(--success); }
+.banner-preview { background: #142238; }
+.banner-preview::after { background: linear-gradient(90deg,rgba(8,16,28,.72),rgba(8,16,28,.04)); }
+@media (min-width: 900px) {
+  .admin-nav { justify-content: flex-start; }
+  .admin-main { padding-top: 30px; }
+}
+@media (max-width: 600px) {
+  .ahead { padding: 10px 12px; }
+  .ahead .brand { font-size: 15px; }
+  .ahead .brand small { display: none; }
+  .ahead .who { gap: 8px; }
+  .admin-nav { top: 0; padding: 8px 10px; gap: 5px; }
+  .admin-nav-link { padding: 9px 11px; font-size: 12px; }
+  .admin-main { padding: 18px 12px 30px; }
+  .page-title { font-size: 21px; }
+}
