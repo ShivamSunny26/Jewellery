@@ -1,8 +1,7 @@
-import { Routes, Route, Navigate, useNavigate, Link, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useNavigate, Link, NavLink, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import Login from './pages/Login.jsx'
-import Dashboard from './pages/Dashboard.jsx'
 import Ornaments from './pages/Ornaments.jsx'
 import OrnamentEdit from './pages/OrnamentEdit.jsx'
 import Categories from './pages/Categories.jsx'
@@ -13,6 +12,15 @@ import ShopSettings from './pages/ShopSettings.jsx'
 import Banners from './pages/Banners.jsx'
 import InstallApp from './components/InstallApp.jsx'
 
+const navigation = [
+  { to: '/ornaments', label: 'Products', icon: '◇' },
+  { to: '/categories', label: 'Categories', icon: '▦' },
+  { to: '/rates', label: 'Gold & Silver Rates', icon: '₹' },
+  { to: '/banners', label: 'Banners', icon: '▧' },
+  { to: '/enquiries', label: 'Enquiries', icon: '✉' },
+  { to: '/shop-settings', label: 'Shop Settings', icon: '⚙' },
+]
+
 function AuthGuard({ children }) {
   const [status, setStatus] = useState('loading')
   useEffect(() => {
@@ -22,7 +30,7 @@ function AuthGuard({ children }) {
       .catch(() => { if (!cancelled) setStatus('noauth') })
     return () => { cancelled = true }
   }, [])
-  if (status === 'loading') return <div className="wrap"><div className="loading"><div className="spinner" />Checking session…</div></div>
+  if (status === 'loading') return <div className="loading"><div className="spinner" />Checking session…</div>
   if (status === 'noauth') return <Navigate to="/login" replace />
   return children
 }
@@ -34,9 +42,7 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false
-    api.me()
-      .then((a) => { if (!cancelled) setAdmin(a) })
-      .catch(() => {})
+    api.me().then((a) => { if (!cancelled) setAdmin(a) }).catch(() => {})
     return () => { cancelled = true }
   }, [])
 
@@ -49,7 +55,7 @@ export default function App() {
     return () => window.removeEventListener('auth:401', on401)
   }, [navigate])
 
-  const onLogin = (a) => { setAdmin(a); navigate('/') }
+  const onLogin = (a) => { setAdmin(a); navigate('/ornaments') }
 
   async function onLogout() {
     try { await api.logout() } catch {}
@@ -57,40 +63,50 @@ export default function App() {
     navigate('/login')
   }
 
-  if (location.pathname === '/login' && admin) return <Navigate to="/" replace />
+  if (location.pathname === '/login' && admin) return <Navigate to="/ornaments" replace />
+  const isLogin = location.pathname === '/login'
 
   return (
-    <div className="wrap">
-      {location.pathname !== '/login' && (
-        <header className="ahead">
-          <Link to="/" className="brand">Shree <span>Om</span> Jwellers</Link>
-          <div className="who">
-            <InstallApp />
-            <Link to="/account" className="who-link" title="Account settings">
-              {admin?.username || 'Admin'}
-              {admin?.full_name ? ` (${admin.full_name})` : ''}
-            </Link>
-            <button onClick={onLogout} className="logout-btn">Logout</button>
-          </div>
-        </header>
+    <div className="admin-shell">
+      {!isLogin && (
+        <>
+          <header className="ahead">
+            <Link to="/ornaments" className="brand">Shree <span>Om</span> Jwellers <small>ADMIN</small></Link>
+            <div className="who">
+              <InstallApp />
+              <Link to="/account" className="who-link" title="Account settings">{admin?.full_name || admin?.username || 'Admin'}</Link>
+              <button onClick={onLogout} className="logout-btn">Logout</button>
+            </div>
+          </header>
+          <nav className="admin-nav" aria-label="Admin navigation">
+            {navigation.map((item) => (
+              <NavLink key={item.to} to={item.to} className={({ isActive }) => 'admin-nav-link' + (isActive ? ' active' : '')}>
+                <span aria-hidden="true">{item.icon}</span>{item.label}
+              </NavLink>
+            ))}
+            <NavLink to="/account" className={({ isActive }) => 'admin-nav-link account-nav' + (isActive ? ' active' : '')}>
+              <span aria-hidden="true">◉</span>Account
+            </NavLink>
+          </nav>
+        </>
       )}
-      <Routes>
-        <Route path="/login" element={<Login onLogin={onLogin} />} />
-        <Route path="/" element={<AuthGuard><Dashboard /></AuthGuard>} />
-        <Route path="/ornaments" element={<AuthGuard><Ornaments /></AuthGuard>} />
-        <Route path="/ornaments/new" element={<AuthGuard><OrnamentEdit /></AuthGuard>} />
-        <Route path="/ornaments/:id" element={<AuthGuard><OrnamentEdit /></AuthGuard>} />
-        <Route path="/categories" element={<AuthGuard><Categories /></AuthGuard>} />
-        <Route path="/rates" element={<AuthGuard><Rates /></AuthGuard>} />
-        <Route path="/enquiries" element={<AuthGuard><Enquiries /></AuthGuard>} />
-        <Route path="/account" element={<AuthGuard><Account admin={admin} onProfileUpdate={setAdmin} /></AuthGuard>} />
-        <Route path="/shop-settings" element={<AuthGuard><ShopSettings /></AuthGuard>} />
-        <Route path="/banners" element={<AuthGuard><Banners /></AuthGuard>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      {location.pathname !== '/login' && (
-        <footer className="afoot">© 2026 Shivam@. All rights reserved.</footer>
-      )}
+      <main className={isLogin ? 'login-main' : 'admin-main'}>
+        <Routes>
+          <Route path="/login" element={<Login onLogin={onLogin} />} />
+          <Route path="/" element={<Navigate to="/ornaments" replace />} />
+          <Route path="/ornaments" element={<AuthGuard><Ornaments /></AuthGuard>} />
+          <Route path="/ornaments/new" element={<AuthGuard><OrnamentEdit /></AuthGuard>} />
+          <Route path="/ornaments/:id" element={<AuthGuard><OrnamentEdit /></AuthGuard>} />
+          <Route path="/categories" element={<AuthGuard><Categories /></AuthGuard>} />
+          <Route path="/rates" element={<AuthGuard><Rates /></AuthGuard>} />
+          <Route path="/enquiries" element={<AuthGuard><Enquiries /></AuthGuard>} />
+          <Route path="/account" element={<AuthGuard><Account admin={admin} onProfileUpdate={setAdmin} /></AuthGuard>} />
+          <Route path="/shop-settings" element={<AuthGuard><ShopSettings /></AuthGuard>} />
+          <Route path="/banners" element={<AuthGuard><Banners /></AuthGuard>} />
+          <Route path="*" element={<Navigate to="/ornaments" replace />} />
+        </Routes>
+      </main>
+      {!isLogin && <footer className="afoot">© 2026 Shree Om Jwellers · Admin</footer>}
     </div>
   )
 }
