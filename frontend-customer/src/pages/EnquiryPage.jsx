@@ -13,6 +13,7 @@ export default function EnquiryPage() {
   const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
   const [status, setStatus] = useState('idle')
+  const [submitError, setSubmitError] = useState('')
   const { data: homepage } = useHomepageData()
   const shop = homepage.shopSettings
 
@@ -31,6 +32,7 @@ export default function EnquiryPage() {
   async function submit(e) {
     e.preventDefault()
     setStatus('sending')
+    setSubmitError('')
     try {
       await api.enquiry({
         ornament_id: ornamentId ? Number(ornamentId) : null,
@@ -40,6 +42,7 @@ export default function EnquiryPage() {
       })
       setStatus('ok')
     } catch (err) {
+      setSubmitError(err?.message || 'Something went wrong. Please try again.')
       setStatus('error')
     }
   }
@@ -68,9 +71,9 @@ export default function EnquiryPage() {
       <div className="form-card">
         {status === 'ok' ? (
           <div className="msg-ok">Thanks! Your enquiry has been sent. We'll get back to you soon.</div>
-        ) : status === 'error' ? (
-          <div className="msg-err">Something went wrong. Please try again or call us directly.</div>
         ) : (
+          <>
+          {status === 'error' && <div className="msg-err" role="alert">{submitError || 'Something went wrong. Please try again or call us directly.'}</div>}
           <form onSubmit={submit}>
             <div className="field">
               <label>Your Name</label>
@@ -99,6 +102,7 @@ export default function EnquiryPage() {
               {status === 'sending' ? 'Sending…' : 'Send Enquiry'}
             </button>
           </form>
+          </>
         )}
       </div>
     </div>
