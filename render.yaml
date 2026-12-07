@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: Jewellery
+    runtime: python
+    region: singapore
+    plan: free
+    branch: jewellery
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python deploy.py && uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /ready
+    autoDeploy: true
