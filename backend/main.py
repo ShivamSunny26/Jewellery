@@ -31,14 +31,8 @@ API_PREFIX = "/api/v1"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Start the API without creating tables or provisioning demo accounts.
-
-    Schema changes are applied explicitly by deploy.py before the web process
-    starts. Production startup must never create default administrator accounts.
-    """
+    """Run the API without destructive schema creation or demo-account seeding."""
     yield
-    yield
-
 
 app = FastAPI(title="Shree Om Jwellers API", version="1.0.0", lifespan=lifespan)
 
