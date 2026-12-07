@@ -5,7 +5,7 @@ from app.core.config import settings
 from app.core.database import Base, SessionLocal, engine
 from app.core.storage import save_media
 from app.core.security import hash_password
-from app.models.models import Admin, Category, Enquiry, Ornament, OrnamentMedia, Rate
+from app.models.models import Admin, Category, Enquiry, Ornament, OrnamentMedia, Rate, ShopSettings
 
 BASE = settings.PUBLIC_BASE_URL
 
@@ -101,6 +101,10 @@ def _populate(db):
         full_name="Admin One",
     )
     db.add(admin1)
+    db.commit()
+
+    # Create the singleton public shop settings row with WhatsApp hidden by default.
+    db.add(ShopSettings(id=1))
     db.commit()
 
     slug_map = {}
