@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import LineChart from '../components/LineChart.jsx'
 
@@ -78,7 +77,6 @@ export default function Rates() {
 
   return (
     <div className="page-pad">
-      <Link to="/" className="back-btn">← Back</Link>
       <h2 className="page-title">Update Rates</h2>
 
       {msg && <div className="msg-ok" style={{ marginBottom: '12px' }}>{msg}</div>}
