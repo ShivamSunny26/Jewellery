@@ -87,7 +87,7 @@ class ShopSettingsUpdate(BaseModel):
         if value is None or not value.strip():
             return None
 
-        digits = re.sub(r"\\D", "", value)
+        digits = re.sub(r"\D", "", value)
         if digits.startswith("00"):
             digits = digits[2:]
         # Accept common Indian local formats as well as international E.164 input.
