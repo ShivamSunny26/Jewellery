@@ -45,7 +45,8 @@ class VisibilityUpdate(BaseModel):
 class AdminRateSet(BaseModel):
     metal: str = Field(pattern="^(gold|silver)$")
     rate_value: float = Field(gt=0)
-    unit: str = "per gram"
+    # Admin enters the full amount for 10 grams; it is stored unchanged.
+    unit: str = "per 10 grams"
     purity_reference: Optional[str] = None
 
 
@@ -57,7 +58,6 @@ class AdminRateHistoryItem(BaseModel):
     is_active: bool
     set_by_admin_id: Optional[int] = None
     created_at: object
-
 
 
 class EnquiryStatusUpdate(BaseModel):
@@ -86,11 +86,9 @@ class ShopSettingsUpdate(BaseModel):
     def normalize_whatsapp_number(cls, value):
         if value is None or not value.strip():
             return None
-
-        digits = re.sub(r"\D", "", value)
+        digits = re.sub(r"\\D", "", value)
         if digits.startswith("00"):
             digits = digits[2:]
-        # Accept common Indian local formats as well as international E.164 input.
         if len(digits) == 11 and digits.startswith("0"):
             digits = digits[1:]
         if len(digits) == 10:
