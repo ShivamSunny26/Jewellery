@@ -28,6 +28,6 @@ The API runs at http://localhost:8000. Open /docs for the generated OpenAPI refe
 - tests/ — automated API tests.
 - seed.py — initial data and seed-if-empty helpers.
 
-Run `alembic upgrade head` whenever a new database migration is deployed. Production deployments must run this command against the configured database before starting the API; `Base.metadata.create_all()` does not alter columns in existing tables.
+Run `alembic current` before changing an existing database. If it is already tracking the migration chain, apply new migrations with `alembic upgrade head` before starting the API. If the database was created before Alembic tracking was enabled, inspect its tables against the baseline first; only stamp the baseline revision (`alembic stamp 7c77ef4180df`) when those baseline tables are already present and correct, then run `alembic upgrade head`. Do not stamp or upgrade an existing production database blindly. `Base.metadata.create_all()` creates missing tables but does not add columns to existing tables.
 
 For request lifecycle, conventions, and guidance on where to add functionality, read ARCHITECTURE.md.
