@@ -36,10 +36,20 @@ export function HomepageDataProvider({ children }) {
     }
 
     load()
+
+    // Refresh settings when a customer returns to the tab after an admin update.
+    const refreshWhenVisible = () => {
+      if (!document.hidden) load()
+    }
+    window.addEventListener('focus', refreshWhenVisible)
+    document.addEventListener('visibilitychange', refreshWhenVisible)
+
     const refreshId = window.setInterval(load, 5 * 60 * 1000)
     return () => {
       active = false
       window.clearInterval(refreshId)
+      window.removeEventListener('focus', refreshWhenVisible)
+      document.removeEventListener('visibilitychange', refreshWhenVisible)
     }
   }, [])
 
