@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 
 export default function Categories() {
@@ -48,7 +47,6 @@ export default function Categories() {
 
   return (
     <div className="page-pad">
-      <Link to="/" className="back-btn">← Back</Link>
       <h2 className="page-title">Categories</h2>
 
       {msg && <div className="msg-ok" style={{ marginBottom: '12px' }}>{msg}</div>}
