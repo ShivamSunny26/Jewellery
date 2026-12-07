@@ -1,272 +1,262 @@
-# Shree Om Jwellers — Jewellery Showcase Website
+# Shree Om Jewellers
 
-A mobile-first digital catalogue for **Shree Om Jwellers**, a physical jewellery shop. Customers browse ornaments by category, view them in interactive 3D, check today's gold & silver rates, and send enquiries — all from a phone. The shop owner manages everything (ornaments, photos, 3D models, rates, enquiries) through a separate admin panel.
+A mobile-first jewellery catalogue and shop-management platform for **Shree Om Jewellers**. Customers can explore the collection, view product details and 3D models, check gold and silver rates, save favourites, and contact the shop. Administrators manage catalogue and shop content through a separate protected admin application.
 
-> **Not an e-commerce store.** There is no cart, checkout, payments, or delivery — by design. The sale happens in-store; the website's job is to showcase the collection and drive walk-ins & enquiries.
+> **Catalogue, not e-commerce:** there is no shopping cart, online checkout, payment processing, or delivery ordering. Product pages focus on **name, purity/carat, and approximate weight**; they do not display a selling price.
 
----
+## Contents
+- Applications
+- Features
+- Technology
+- Repository layout
+- How the applications work together
+- Local development
+- Environment variables
+- Database and migrations
+- API overview
+- Testing and deployment
 
-## Table of Contents
+## Applications
 
-- [Key Features](#key-features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Backend Setup](#backend-setup)
-  - [Customer Frontend](#customer-frontend)
-  - [Admin Frontend](#admin-frontend)
-- [Default Seeded Data](#default-seeded-data)
-- [API Overview](#api-overview)
-- [Documentation](#documentation)
-- [License](#license)
+| Application | Directory | Responsibility |
+|---|---|---|
+| Backend API | backend/ | FastAPI REST API, GraphQL homepage query, database, authentication, media |
+| Customer website | frontend-customer/ | Public, mobile-first jewellery catalogue |
+| Admin panel | frontend-admin/ | Protected shop-management interface and installable PWA |
 
----
+Each application has its own dependencies and environment template. Each application directory contains a README with its file guide and setup instructions.
 
-## Key Features
+## Features
 
-### Customer Website
-- **Home** — hero banner, category chips, featured ornaments grid
-- **Category browsing** — Rings, Necklaces, Bangles, Earrings, Bridal Sets (filtered 2-column grid)
-- **Search & filters** — live search (`/search`), filter by category/purity, sort by name/weight/price/making charge, price range
-- **Ornament detail** — interactive **3D viewer** (rotate / pinch-zoom / auto-rotate / AR via `<model-viewer>`) with photo-gallery fallback; purity, weight, description, making charge, **live price estimate** (rate × weight + making charge)
-- **Live rate bubbles** — floating gold & silver rate bubbles on every page; tap to expand; auto-refreshes every 5 minutes
-- **Rate history** — 30-day gold/silver line chart on `/rates`
-- **Wishlist** — save favourites locally, `/wishlist` page, one-tap enquiry from any saved piece
-- **Recently viewed** — horizontal strip on home & category pages
-- **Enquiry** — form (name / phone / message, ornament pre-filled), WhatsApp button, and call button
-- **Store info** — address, OpenStreetMap embed, hours, phone / WhatsApp
-- **SEO & PWA** — per-page titles/descriptions, Open Graph/Twitter cards, JSON-LD `JewelryStore`, dynamic `/robots.txt` + `/sitemap.xml` from the API, web manifest + icons
+### Customer website
+- Responsive, mobile-first layout.
+- Homepage collections, categories, and admin-managed promotional banners.
+- Browse and search visible ornaments.
+- Ornament detail pages with photos and optional interactive 3D model.
+- Product information includes purity/carat and approximate weight, not a customer-facing selling price.
+- Current gold and silver rates and historical rate charts.
+- Wishlist and recently viewed items stored in the browser.
+- Enquiry form, shop information, and configurable WhatsApp/contact visibility.
+- SEO metadata, sitemap, robots rules, and web app manifest.
 
-### Admin Panel (phone-friendly)
-- JWT-protected login (`AuthGuard`) with session restore on refresh
-- **Analytics dashboard** — stat tiles, today's rates, 30-day rate line chart, 30-day enquiry bar chart, top categories, recent enquiries
-- Ornament CRUD with multi-photo upload and **GLB / glTF 3D model upload**; search + visibility filter
-- Show / hide (visibility toggle) for ornaments (deletes files from disk on removal)
-- Category management
-- Daily gold (22K) & silver (92.5) rate updates with per-metal history + 30-day trend chart; only changed values are saved
-- Enquiry inbox with status (new / read / resolved), one-tap call & WhatsApp (number normalized to `wa.me` format)
-- **Account page** — change display name and password (`PUT /admin/me`, `POST /admin/change-password`)
+### Admin panel
+- Backend-authenticated login.
+- Manage ornaments, photos, and optional 3D model files.
+- Manage categories and homepage banners.
+- Update gold and silver rates and review rate history.
+- Review customer enquiries and update their status.
+- Configure shop address, map, and WhatsApp visibility.
+- Update administrator profile and password.
+- Installable Progressive Web App. The app shell can be cached; protected operations and API data still require a network connection.
 
-### Security
-- JWT (HS256) stored in an **HTTP-only cookie**
-- bcrypt password hashing
-- Sliding-window rate limiting (login: 5 / 15 min, enquiries: 5 / 60 s per IP)
-- Security headers (CSP, X-Frame-Options, nosniff, Referrer-Policy)
-- Upload validation (MIME type + size limits, randomized UUID filenames)
-- Admin panel excluded from search engines (`noindex`, `robots.txt`)
+### Backend
+- FastAPI REST endpoints for public and admin workflows.
+- Strawberry GraphQL endpoint for aggregated customer homepage data.
+- SQLAlchemy models and PostgreSQL database.
+- Pydantic request/response validation.
+- Cookie-based JWT admin authentication and password hashing.
+- Local, Supabase Storage, or Cloudinary media storage (selected by configuration).
+- Alembic migrations and pytest API tests.
 
----
+## Technology
 
-## Tech Stack
-
-| Layer | Technology |
+| Area | Technologies |
 |---|---|
-| **Backend** | Python 3.13, FastAPI, SQLAlchemy 2.0, Pydantic v2 |
-| **Database** | PostgreSQL (local or Supabase) |
-| **Auth** | PyJWT + bcrypt, HTTP-only cookies |
-| **Customer Frontend** | React 18, Vite 6, React Router 6, plain CSS |
-| **Admin Frontend** | React 18, Vite 6, React Router 6, plain CSS |
-| **3D Viewing** | Google `<model-viewer>` v3.5 (Three.js under the hood) |
-| **Typography** | Playfair Display (headings) + Inter (body) — Google Fonts |
+| Backend | Python, FastAPI, SQLAlchemy 2, Pydantic 2 |
+| Database | PostgreSQL, including Supabase-hosted PostgreSQL |
+| API | REST + Strawberry GraphQL |
+| Authentication | JWT in HTTP-only cookies, bcrypt password hashing |
+| Customer UI | React 18, Vite, React Router, CSS |
+| Admin UI | React 18, Vite, React Router, CSS |
+| 3D viewing | model-viewer |
+| Media | Local storage, Supabase Storage, or Cloudinary |
 
----
+## Repository layout
 
-## Project Structure
+Folders are grouped by application and responsibility. Add new code to the closest matching module instead of placing unrelated logic in an entry-point file.
 
-```
-jewellery/
-├── backend/                  FastAPI REST API
-│   ├── main.py               App entry + startup (auto-create tables & seed)
-│   ├── seed.py               Seed script (manual re-seed)
-│   ├── alembic.ini + alembic/   DB migrations (baseline: 7c77ef4180df)
-│   ├── tests/                pytest suite (public API, admin auth/CRUD, SEO)
-│   ├── pytest.ini
-│   ├── requirements.txt / requirements-dev.txt
-│   ├── .env.example          Copy to .env (never commit .env)
-│   ├── media/                Uploaded photos + placeholder SVGs (gitignored)
-│   └── app/
-│       ├── core/             config, database, deps, security, rate_limit, timeutils
-│       ├── models/           SQLAlchemy models
-│       ├── schemas/          Pydantic schemas (public + admin)
-│       └── routers/          5 public + 8 admin routers
-├── frontend-customer/        React app (port 3000)
-│   └── src/                  Home, Search, Category, OrnamentDetail, Wishlist,
-│                             Rates (line chart), Enquiry, StoreInfo, 404,
-│                             RateBubbles, OrnamentExplorer, ModelViewer3D
-├── frontend-admin/           React app (port 3001)
-│   └── src/                  Login, Dashboard (analytics), Ornaments,
-│                             Categories, Rates, Enquiries, Account
-├── doc/                      11 project documents (PRD … Developer Docs)
-└── LICENSE                   MIT © 2026 ShivamSunny26
-```
+### Backend — backend/
+- app/core/ — configuration, database session, authentication dependencies, security, and storage.
+- app/crud/ — reusable database queries and persistence operations.
+- app/graphql/ — GraphQL types, resolvers, and router.
+- app/models/ — SQLAlchemy tables and relationships.
+- app/routes/admin/ — protected administrator endpoints.
+- app/routes/public/ — public/customer endpoints.
+- app/schemas/ — Pydantic request and response models.
+- alembic/ — database migration history.
+- tests/ — automated backend tests.
+- main.py — FastAPI setup, middleware, lifecycle, and router registration.
+- seed.py — initial data and safe seed-if-empty helpers.
 
----
+### Customer frontend — frontend-customer/
+- src/pages/ — route-level customer screens.
+- src/components/ — reusable customer UI components.
+- src/context/ — shared React context/providers.
+- src/lib/ — small reusable browser utilities.
+- src/api.js — GraphQL/REST client and response normalization.
+- src/App.jsx — routes and shared customer page shell.
+- public/ — static assets and PWA manifest.
 
-## Getting Started
+### Admin frontend — frontend-admin/
+- src/pages/ — login, ornaments, categories, rates, banners, enquiries, shop settings, and account screens.
+- src/components/ — reusable admin components.
+- src/api.js — authenticated admin API client.
+- src/App.jsx — admin routes, navigation, and authentication guard.
+- src/index.css — shared admin theme and layout styles.
+- public/ — icons, PWA manifest, and service worker.
+
+### Where to make a change
+
+| Change | Start here |
+|---|---|
+| Database table or relationship | backend/app/models/ |
+| Request/response validation | backend/app/schemas/ |
+| Database operation | backend/app/crud/ |
+| Public API endpoint | backend/app/routes/public/ |
+| Admin API endpoint | backend/app/routes/admin/ |
+| Authentication, settings, or storage | backend/app/core/ |
+| Aggregated homepage GraphQL data | backend/app/graphql/schema.py |
+| Customer screen | frontend-customer/src/pages/ |
+| Reusable customer component | frontend-customer/src/components/ |
+| Admin screen | frontend-admin/src/pages/ |
+| Admin routing/navigation | frontend-admin/src/App.jsx |
+| Frontend API calls | The relevant frontend's src/api.js |
+
+## How the applications work together
+
+1. A React application sends a request to the FastAPI backend.
+2. FastAPI validates request data with Pydantic schemas.
+3. Route handlers call the matching CRUD module for database operations.
+4. CRUD functions use SQLAlchemy models and the shared database session.
+5. The customer homepage is aggregated through GraphQL at /graphql. Other customer and admin workflows use REST.
+6. Uploaded media is stored by the configured provider. The database stores media URLs and related metadata.
+
+Keep route handlers focused on HTTP concerns. Put reusable persistence logic in CRUD modules. Keep public and protected admin routes separate.
+
+## Local development
 
 ### Prerequisites
+- Python 3.10 or newer (use the version configured for your deployment).
+- Node.js 18+ and npm.
+- PostgreSQL (local or Supabase).
 
-- **Python 3.13+**
-- **Node.js 18+** and npm
-- **PostgreSQL 14+** (local instance or a Supabase project)
+### 1. Backend
 
-### Backend Setup
+From the repository root:
 
-```bash
-cd backend
+    cd backend
+    python -m venv .venv
 
-# Create and activate a virtual environment
-python -m venv venv
-# Windows:
-venv\Scripts\activate
-# macOS/Linux:
-source venv/bin/activate
+Activate the environment:
 
-# Install dependencies
-pip install -r requirements.txt
+    # Windows PowerShell
+    .venv\Scripts\Activate.ps1
 
-# Configure environment (copy the template, then edit)
-cp .env.example .env
-# Windows (cmd): copy .env.example .env
-# Edit .env and set:
-#   DATABASE_URL        e.g. postgresql://user:pass@localhost:5432/shreeomjwellers
-#   JWT_SECRET          a long random string
-#   CORS_ORIGINS        http://localhost:3000,http://localhost:3001
-#   MEDIA_STORAGE_PATH  ./media
-#   PUBLIC_BASE_URL     http://localhost:8000
+    # macOS / Linux
+    source .venv/bin/activate
 
-# Run the API (http://127.0.0.1:8000)
-uvicorn main:app --reload
-```
+Install dependencies and create the environment file:
 
-On first startup the app **automatically creates all tables and seeds sample data** if the database is empty. To re-seed manually (drops and recreates tables):
+    pip install -r requirements.txt
+    # Windows: copy .env.example .env
+    # macOS/Linux: cp .env.example .env
 
-```bash
-python seed.py
-```
+Edit backend/.env. Set DATABASE_URL, JWT_SECRET, CORS_ORIGINS, and PUBLIC_BASE_URL. Add the credentials for the selected media provider. Start the API:
 
-### Database migrations (Alembic)
+    uvicorn main:app --reload
 
-Schema changes are versioned with Alembic. The baseline revision matches the models; existing databases created before Alembic was added just need a stamp:
+The API is available at http://localhost:8000. Interactive API documentation is available at /docs and /redoc.
 
-```bash
-cd backend
-# point alembic at the same DATABASE_URL as the app (reads .env)
-alembic stamp head          # existing DBs (one-time)
-alembic upgrade head        # fresh or updated DBs
-alembic revision --autogenerate -m "describe change"   # after editing models.py
-```
+### 2. Customer website
 
-### Tests
+In a separate terminal, from the repository root:
 
-Backend test suite (public API, admin auth/CRUD/media, SEO endpoints — uses a throwaway SQLite DB, safe to run any time):
+    cd frontend-customer
+    npm install
+    # Create .env from .env.example and set VITE_API_URL
+    npm run dev
 
-```bash
-cd backend
-pip install -r requirements.txt -r requirements-dev.txt
-pytest
-```
+### 3. Admin panel
 
-### Customer Frontend
+In another terminal, from the repository root:
 
-```bash
-cd frontend-customer
-npm install
-npm run dev          # http://localhost:3000
-```
+    cd frontend-admin
+    npm install
+    # Create .env from .env.example and set VITE_API_URL
+    npm run dev
 
-### Admin Frontend
+For both frontends, set VITE_API_URL to the backend API base URL including /api/v1, for example http://localhost:8000/api/v1. Check each Vite configuration for its development port and proxy settings.
 
-```bash
-cd frontend-admin
-npm install
-npm run dev          # http://localhost:3001
-```
+## Environment variables
 
-Both frontends proxy `/api` and `/media` to the backend at `http://localhost:8000` via Vite config.
+Never commit real .env files, passwords, database URLs, JWT secrets, or storage API keys. The tracked .env.example files contain placeholders.
 
----
-
-## Default Seeded Data
-
-| Item | Value |
-|---|---|
-| Admin login | **admin** / **admin123**, **admin1** / **admin123** |
-| Categories | Rings, Necklaces, Bangles, Earrings, Bridal Sets |
-| Sample ornaments | 6 (with placeholder SVG photos) |
-| Gold rate | ₹7,185.00 / gram (22K) |
-| Silver rate | ₹92.50 / gram (92.5) |
-| Sample enquiry | 1 ("Riya Shah") |
-
-> Change the admin password and `JWT_SECRET` before deploying to production.
-
----
-
-## API Overview
-
-Base path: `/api/v1`
-
-### Public
-| Method | Endpoint | Description |
+| Variable | Application | Purpose |
 |---|---|---|
-| GET | `/categories` | List categories |
-| GET | `/ornaments?category=&q=&purity=&sort=&page=&page_size=` | List ornaments (filter / search / sort / paginate, returns `OrnamentList` envelope) |
-| GET | `/ornaments/{id}` | Ornament detail with media |
-| GET | `/purities` | Distinct purity values in the catalogue |
-| GET | `/rates/current` | Today's gold & silver rates |
-| GET | `/rates/history?days=30` | Daily rate history (chart data) |
-| POST | `/enquiries` | Submit an enquiry |
-| GET | `/robots.txt` | Dynamic robots.txt (noindex on admin paths) |
-| GET | `/sitemap.xml` | Dynamic sitemap of categories + ornaments |
+| DATABASE_URL | Backend | PostgreSQL connection |
+| JWT_SECRET | Backend | Signs admin authentication tokens |
+| CORS_ORIGINS | Backend | Allowed browser origins |
+| PUBLIC_BASE_URL | Backend | Public backend origin used for media links |
+| MEDIA_STORAGE_BACKEND | Backend | Selects local, Supabase, or Cloudinary storage |
+| SUPABASE_URL, SUPABASE_KEY, SUPABASE_BUCKET | Backend | Supabase Storage configuration |
+| CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET | Backend | Cloudinary configuration |
+| VITE_API_URL | Both frontends | Backend API base URL, including /api/v1 |
 
-### Admin (JWT required)
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/admin/login` | Login (sets HTTP-only cookie) |
-| POST | `/admin/logout` | Logout |
-| GET | `/admin/me` | Current admin profile |
-| PUT | `/admin/me` | Update display name |
-| POST | `/admin/change-password` | Change password (needs current password) |
-| GET | `/admin/stats` | Dashboard analytics |
-| GET | `/admin/ornaments?q=&visible=&limit=` | List / search ornaments |
-| POST | `/admin/ornaments` | Create ornament |
-| GET/PUT/DELETE | `/admin/ornaments/{id}` | Read / update / delete (media files removed from disk) |
-| PATCH | `/admin/ornaments/{id}/visibility` | Show / hide |
-| POST | `/admin/ornaments/{id}/media` | Upload photo or 3D model |
-| DELETE | `/admin/media/{id}` | Delete media (removes file from disk) |
-| GET/POST | `/admin/categories` | List / create categories |
-| PUT/DELETE | `/admin/categories/{id}` | Update / delete |
-| GET | `/admin/rates/history` | Rate history |
-| POST | `/admin/rates` | Update today's rates |
-| GET | `/admin/enquiries` | List enquiries |
-| PATCH | `/admin/enquiries/{id}` | Update enquiry status |
-| GET | `/health` | Health check |
+See each .env.example file for all supported settings.
 
----
+## Database and migrations
 
-## Documentation
+Run database commands from backend/.
 
-Detailed project documentation lives in the [`doc/`](doc/) folder:
+    alembic upgrade head
+    alembic revision --autogenerate -m "describe the schema change"
 
-| # | Document |
-|---|---|
-| 01 | Product Requirements Document (PRD) |
-| 02 | Business Requirements Document (BRD) |
-| 03 | Software Requirements Specification (SRS) |
-| 04 | System Architecture Design (SAD) |
-| 05 | Database Design |
-| 06 | API Specification |
-| 07 | UI/UX Design |
-| 08 | Security Design |
-| 09 | Deployment & DevOps |
-| 10 | User Documentation |
-| 11 | Developer Technical Documentation |
+For a database created before Alembic tracking was introduced, verify that its schema matches the baseline before running alembic stamp head. Never stamp an unknown or mismatched database.
 
----
+Application startup includes table initialization and safe seed-if-empty behavior. Review backend/seed.py before running any manual seed operation against a database containing real shop data. Never run destructive reset/seed operations against production data.
+
+## API overview
+
+- REST API prefix: /api/v1
+- GraphQL endpoint: /graphql
+- Health checks: /health and versioned health routes.
+- Public REST resources include categories, ornaments, rates, banners, enquiries, shop settings, and SEO endpoints.
+- Admin REST resources include authentication/profile, ornaments/media, categories, rates, banners, enquiries, and shop settings. Admin endpoints require a valid admin session.
+
+Use the running API's /docs page for exact active methods, parameters, and response schemas.
+
+## Testing and production builds
+
+Backend tests:
+
+    cd backend
+    pip install -r requirements.txt -r requirements-dev.txt
+    pytest
+
+Build the customer frontend:
+
+    cd frontend-customer
+    npm ci
+    npm run build
+
+Build the admin frontend:
+
+    cd frontend-admin
+    npm ci
+    npm run build
+
+Run the relevant tests and build commands after changing an application. A successful Git commit does not by itself mean that production deployment has completed.
+
+## Deployment notes
+
+- Deploy the backend with production environment variables and database connectivity configured.
+- Deploy frontend-customer/ and frontend-admin/ as separate frontend projects, each with its matching folder as the project root.
+- Set each frontend's VITE_API_URL to the deployed backend API base URL ending in /api/v1.
+- Add both deployed frontend origins to backend CORS_ORIGINS.
+- Configure secure cookies and a strong JWT_SECRET in production.
+- Configure the selected media provider and verify uploads/deletions before release.
+- Keep the two frontend deployment settings separate.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
-
-Copyright (c) 2026 ShivamSunny26.
+This project is licensed under the MIT License. See LICENSE.
