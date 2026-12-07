@@ -67,3 +67,18 @@ def test_clearing_whatsapp_number_disables_public_contact(admin_client):
     public = admin_client.get(f"{API}/shop-settings").json()
     assert public["whatsapp_number"] is None
     assert public["whatsapp_enabled"] is False
+
+def test_homepage_creates_default_shop_settings_when_row_is_missing(client, db):
+    response = client.post(
+        "/graphql",
+        json={
+            "query": "{ homepage { shopSettings { whatsappNumber whatsappEnabled } } }"
+        },
+    )
+    assert response.status_code == 200, response.text
+    settings = response.json()["data"]["homepage"]["shopSettings"]
+    assert settings["whatsappNumber"] is None
+    assert settings["whatsappEnabled"] is False
+
+    row = db.query(ShopSettings).filter(ShopSettings.id == 1).first()
+    assert row is not None
