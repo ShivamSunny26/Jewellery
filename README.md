@@ -86,7 +86,7 @@ Folders are grouped by application and responsibility. Add new code to the close
 - alembic/ — database migration history.
 - tests/ — automated backend tests.
 - main.py — FastAPI setup, middleware, lifecycle, and router registration.
-- seed.py — initial data and safe seed-if-empty helpers.
+- seed.py — explicit, non-destructive first-admin bootstrap utility (manual use only).
 
 ### Customer frontend — frontend-customer/
 - src/pages/ — route-level customer screens.
@@ -161,8 +161,9 @@ Install dependencies and create the environment file:
     # Windows: copy .env.example .env
     # macOS/Linux: cp .env.example .env
 
-Edit backend/.env. Set DATABASE_URL, JWT_SECRET, CORS_ORIGINS, and PUBLIC_BASE_URL. Add the credentials for the selected media provider. Start the API:
+Edit backend/.env. Set DATABASE_URL, JWT_SECRET, CORS_ORIGINS, PUBLIC_BASE_URL, and FRONTEND_BASE_URL. Add the credentials for the selected media provider. Apply migrations and start the API:
 
+    alembic upgrade head
     uvicorn main:app --reload
 
 The API is available at http://localhost:8000. Interactive API documentation is available at /docs and /redoc.
@@ -196,7 +197,8 @@ Never commit real .env files, passwords, database URLs, JWT secrets, or storage 
 | DATABASE_URL | Backend | PostgreSQL connection |
 | JWT_SECRET | Backend | Signs admin authentication tokens |
 | CORS_ORIGINS | Backend | Allowed browser origins |
-| PUBLIC_BASE_URL | Backend | Public backend origin used for media links |
+| PUBLIC_BASE_URL | Backend | Public API origin used for uploaded media links |
+| FRONTEND_BASE_URL | Backend | Public customer website origin used by robots.txt and sitemap.xml |
 | MEDIA_STORAGE_BACKEND | Backend | Selects local, Supabase, or Cloudinary storage |
 | SUPABASE_URL, SUPABASE_KEY, SUPABASE_BUCKET | Backend | Supabase Storage configuration |
 | CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET | Backend | Cloudinary configuration |
@@ -213,7 +215,7 @@ Run database commands from backend/.
 
 For a database created before Alembic tracking was introduced, verify that its schema matches the baseline before running alembic stamp head. Never stamp an unknown or mismatched database.
 
-Application startup includes table initialization and safe seed-if-empty behavior. Review backend/seed.py before running any manual seed operation against a database containing real shop data. Never run destructive reset/seed operations against production data.
+Application startup does not create tables or provision demo administrators. Render runs backend/deploy.py before Uvicorn starts. The migration runner safely stamps the baseline only when all baseline tables exist, then applies forward migrations. backend/seed.py is a manual, non-destructive first-admin utility for local setup; it never resets the database or inserts demo catalogue records.
 
 ## API overview
 
