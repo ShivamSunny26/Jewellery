@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 
 function fmtTime(iso) {
@@ -40,7 +39,6 @@ export default function Enquiries() {
 
   return (
     <div className="page-pad">
-      <Link to="/" className="back-btn">← Back</Link>
       <h2 className="page-title">Enquiries</h2>
 
       <div className="chips" style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
