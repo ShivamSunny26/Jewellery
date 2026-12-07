@@ -29,11 +29,9 @@ def readiness():
 
 @router.get("/ping")
 def ping():
-    """Return a pong response for lightweight connectivity checks."""
     return {"message": "pong"}
 
 
 @router.get("/keep-alive")
 def keep_alive():
-    """Keep the service reachable for external uptime monitors."""
     return {"status": "ok"}
