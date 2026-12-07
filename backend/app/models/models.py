@@ -97,7 +97,7 @@ class Rate(Base):
     id = Column(Integer, primary_key=True)
     metal = Column(Enum("gold", "silver", name="metal_type"), nullable=False, index=True)
     rate_value = Column(DECIMAL(10, 2), nullable=False)
-    unit = Column(String(20), default="per gram")
+    unit = Column(String(20), default="per 10 grams")
     purity_reference = Column(String(20), nullable=True)
     is_active = Column(Boolean, default=False, index=True)
     set_by_admin_id = Column(Integer, ForeignKey("admins.id"), nullable=True)
