@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 
 const defaults = {
@@ -66,7 +65,6 @@ export default function ShopSettings() {
 
   return (
     <div className="page-pad">
-      <Link to="/" className="back-btn">← Dashboard</Link>
       <h2 className="page-title">Shop Settings</h2>
       <p style={{ color: 'var(--muted)', fontSize: 13, margin: '0 0 14px' }}>
         Configure contact information and which shop details appear publicly.
