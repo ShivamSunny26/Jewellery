@@ -9,6 +9,7 @@ FastAPI service for the Shree Om Jewellers platform.
     # macOS/Linux: source .venv/bin/activate
     pip install -r requirements.txt
     # Copy .env.example to .env and configure DATABASE_URL, JWT_SECRET, and CORS_ORIGINS.
+    alembic upgrade head
     uvicorn main:app --reload
 
 The API runs at http://localhost:8000. Open /docs for the generated OpenAPI reference.
@@ -26,5 +27,7 @@ The API runs at http://localhost:8000. Open /docs for the generated OpenAPI refe
 - alembic/ — database migrations.
 - tests/ — automated API tests.
 - seed.py — initial data and seed-if-empty helpers.
+
+Run `alembic upgrade head` whenever a new database migration is deployed. Production deployments must run this command against the configured database before starting the API; `Base.metadata.create_all()` does not alter columns in existing tables.
 
 For request lifecycle, conventions, and guidance on where to add functionality, read ARCHITECTURE.md.
