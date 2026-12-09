@@ -3,12 +3,11 @@
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class CategoryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-
     id: int
     name: str
     slug: str
@@ -71,6 +70,22 @@ class EnquiryCreate(BaseModel):
     customer_phone: str = Field(min_length=7, max_length=20)
     message: Optional[str] = Field(default=None, max_length=2000)
 
+    @field_validator("customer_name", "customer_phone", mode="before")
+    @classmethod
+    def strip_required_text(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+        if not value:
+            raise ValueError("This field cannot be blank")
+        return value
+
+    @field_validator("message", mode="before")
+    @classmethod
+    def normalize_message(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+        return value or None
+
 
 class EnquiryOut(BaseModel):
     id: int
@@ -90,9 +105,7 @@ class AdminLogin(BaseModel):
 
 class AdminProfile(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-
     id: int
     username: str
     full_name: Optional[str] = None
     last_login_at: Optional[datetime] = None
-

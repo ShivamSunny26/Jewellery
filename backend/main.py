@@ -13,7 +13,6 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
-from app.core.database import Base, engine
 from app.graphql.schema import graphql_router
 from app.routes import health
 from app.routes.admin import (
@@ -25,25 +24,14 @@ from app.routes.public import (
     public_rates, public_seo,
 )
 from app.routes import shop_settings
-from seed import seed_if_empty
 
 API_PREFIX = "/api/v1"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initialize database metadata and seed only an empty database."""
-    try:
-        Base.metadata.create_all(bind=engine)
-        seed_if_empty()
-        print("Database initialized successfully.")
-    except Exception as exc:
-        # Keep the process available for health checks if the database is
-        # temporarily unreachable; database-backed endpoints will fail clearly.
-        print(f"WARNING: Database not available at startup: {exc}")
-        print("Server will start but DB-dependent endpoints need database connectivity.")
+    """Run the API without destructive schema creation or demo-account seeding."""
     yield
-
 
 app = FastAPI(title="Shree Om Jwellers API", version="1.0.0", lifespan=lifespan)
 
