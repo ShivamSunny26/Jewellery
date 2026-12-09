@@ -25,6 +25,9 @@ async function request(path, options = {}, timeoutMs = 30000) {
     }
     if (!res.ok) {
       const body = await res.json().catch(() => ({}))
+      if (res.status === 413) {
+        throw new Error('The selected file exceeds the upload size limit. Choose a smaller file and try again.')
+      }
       throw new Error(body.detail || `Request failed (${res.status})`)
     }
     if (res.status === 204) return null
