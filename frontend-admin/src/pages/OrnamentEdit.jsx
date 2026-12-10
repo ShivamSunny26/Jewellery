@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { api } from '../api.js'
 
+const MAX_PHOTO_MB = Number(import.meta.env.VITE_MAX_PHOTO_MB || 5)
+const MAX_MODEL_MB = Number(import.meta.env.VITE_MAX_MODEL_MB || 15)
+
 const EMPTY = {
   name: '', category_id: '', purity: '', approx_weight_grams: '',
   description: '', making_charge_note: '', is_visible: true
@@ -67,16 +70,26 @@ export default function OrnamentEdit() {
     }
   }
 
-  async function onUpload(mediaType, file) {
+  async function onUpload(mediaType, file, input) {
     setErr(''); setMsg('')
+    const maxMb = mediaType === 'photo' ? MAX_PHOTO_MB : MAX_MODEL_MB
+    // Reject oversized files before sending them; backend validation remains authoritative.
+    if (file.size > maxMb * 1024 * 1024) {
+      setErr((mediaType === 'photo' ? 'Photo' : '3D model') + ' exceeds the ' + maxMb + ' MB limit. Choose a smaller file.')
+      if (input) input.value = ''
+      return
+    }
     try {
       await api.uploadMedia(id, mediaType, file)
       const updated = await api.ornament(id)
       setMedia(updated.media || [])
       setModelUrl(updated.model_url || '')
-      setMsg('File uploaded.')
+      setMsg('File uploaded successfully.')
     } catch (e2) {
       setErr(e2.message)
+    } finally {
+      // Allow selecting the same file again after a failed upload.
+      if (input) input.value = ''
     }
   }
 
@@ -144,12 +157,12 @@ export default function OrnamentEdit() {
         <div className="form-card" style={{ marginTop: '14px' }}>
           <h4 style={{ margin: '0 0 12px', fontFamily: 'var(--serif)' }}>Media</h4>
           <div className="field">
-            <label>Upload Photo (JPG/PNG/WEBP)</label>
-            <input type="file" accept="image/*" onChange={(e) => e.target.files[0] && onUpload('photo', e.target.files[0])} />
+            <label>Upload Photo (JPG/PNG/WEBP) — maximum {MAX_PHOTO_MB} MB</label>
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => e.target.files[0] && onUpload('photo', e.target.files[0], e.target)} />
           </div>
           <div className="field">
-            <label>Upload 3D Model (GLB)</label>
-            <input type="file" accept=".glb,.gltf" onChange={(e) => e.target.files[0] && onUpload('model', e.target.files[0])} />
+            <label>Upload 3D Model (GLB) — maximum {MAX_MODEL_MB} MB</label>
+            <input type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" onChange={(e) => e.target.files[0] && onUpload('model', e.target.files[0], e.target)} />
           </div>
 
           {modelFile && <div className="msg-ok" style={{ marginBottom: '10px' }}>3D model attached{modelUrl ? ' — customers see the 3D view' : ''}</div>}
