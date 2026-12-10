@@ -105,6 +105,17 @@ def update_occasion(occasion_id: int, payload: OccasionIn, db: Session = Depends
     db.commit(); db.refresh(row)
     return row
 
+@router.get("/occasions/{occasion_id}/products")
+def get_assigned_products(occasion_id: int, db: Session = Depends(get_db)):
+    """Return the full admin assignment set, independent of public recommendation mode."""
+    if not db.query(Occasion.id).filter_by(id=occasion_id).first():
+        raise HTTPException(404, "Occasion not found")
+    rows = db.query(ProductOccasion.ornament_id).filter_by(occasion_id=occasion_id).order_by(
+        ProductOccasion.ornament_id
+    ).all()
+    return {"occasion_id": occasion_id, "ornament_ids": [row[0] for row in rows]}
+
+
 @router.put("/occasions/{occasion_id}/products")
 def assign_products(occasion_id: int, payload: OccasionProductsIn, db: Session = Depends(get_db),
                     admin: Admin = Depends(get_current_admin)):
