@@ -118,11 +118,36 @@ def assign_products(occasion_id: int, payload: OccasionProductsIn, db: Session =
     db.commit()
     return {"occasion_id": occasion_id, "assigned_count": len(ids)}
 
+@router.get("/overrides")
+def list_overrides(slot_key: str | None = None, db: Session = Depends(get_db)):
+    """List merchandising rules, optionally scoped to one recommendation slot."""
+    query = db.query(RecommendationOverride, Ornament.name).join(
+        Ornament, Ornament.id == RecommendationOverride.ornament_id
+    )
+    if slot_key:
+        query = query.filter(RecommendationOverride.slot_key == slot_key)
+    rows = query.order_by(
+        RecommendationOverride.slot_key,
+        RecommendationOverride.priority.desc(),
+        RecommendationOverride.id.asc(),
+    ).all()
+    return [
+        {**_timestamp_payload(row), "ornament_name": name}
+        for row, name in rows
+    ]
+
+
 @router.post("/overrides")
 def add_override(payload: OverrideIn, db: Session = Depends(get_db),
                  admin: Admin = Depends(get_current_admin)):
     if payload.action not in {"pin", "exclude"}:
         raise HTTPException(422, "action must be pin or exclude")
+    if payload.slot_key != "trending":
+        if not payload.slot_key.startswith("occasion:"):
+            raise HTTPException(422, "slot_key must be trending or occasion:<slug>")
+        slug = payload.slot_key.split(":", 1)[1]
+        if not slug or not db.query(Occasion.id).filter_by(slug=slug).first():
+            raise HTTPException(404, "Occasion not found")
     if payload.ends_at and payload.starts_at and payload.ends_at <= payload.starts_at:
         raise HTTPException(422, "ends_at must be later than starts_at")
     if not db.query(Ornament.id).filter_by(id=payload.ornament_id).first():
