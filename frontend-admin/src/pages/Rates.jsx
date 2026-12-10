@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import LineChart from '../components/LineChart.jsx'
-
-function fmtTime(iso) {
-  if (!iso) return '—'
-  const d = new Date(iso)
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' ' +
-    d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
-}
+import { formatISTDateTime } from '../lib/datetime.js'
 
 const formatINR = (v) => `₹${Math.round(v).toLocaleString('en-IN')}`
 
@@ -121,7 +115,7 @@ export default function Rates() {
           {goldHist.length === 0 ? <div className="empty">No history yet.</div> : goldHist.map((h) => (
             <div key={h.id} className="history-item">
               <span className="h-val">{formatINR(h.rate_value)} <span className={h.is_active ? 'h-active' : ''}>{h.is_active ? '(active)' : ''}</span></span>
-              <span className="h-time">{fmtTime(h.created_at)}</span>
+              <span className="h-time">{formatISTDateTime(h.created_at, { includeYear: false })}</span>
             </div>
           ))}
         </div>

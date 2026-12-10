@@ -5,16 +5,7 @@ import { useHomepageData } from '../context/HomepageDataContext.jsx'
 import LineChart from '../components/LineChart.jsx'
 import { LineSkeleton } from '../components/Skeletons.jsx'
 import { formatINR } from '../lib/price.js'
-
-function formatTime(iso) {
-  if (!iso) return '—'
-  const d = new Date(iso)
-  return (
-    d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) +
-    ', ' +
-    d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
-  )
-}
+import { formatISTDateTime } from '../lib/datetime.js'
 
 function MetalCard({ title, info, color }) {
   return (
@@ -27,7 +18,7 @@ function MetalCard({ title, info, color }) {
       {info?.purity_reference && (
         <div className="rate-purity">{info.purity_reference}</div>
       )}
-      {info && <div className="rate-updated">Updated {formatTime(info.updated_at)}</div>}
+      {info && <div className="rate-updated">Updated {formatISTDateTime(info.updated_at)}</div>}
     </div>
   )
 }

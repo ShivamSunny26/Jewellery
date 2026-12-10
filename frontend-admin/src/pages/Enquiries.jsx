@@ -1,11 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
-
-function fmtTime(iso) {
-  const d = new Date(iso)
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' ' +
-    d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
-}
+import { formatISTDateTime } from '../lib/datetime.js'
 
 function waNumber(phone) {
   const digits = String(phone || '').replace(/\D/g, '')
@@ -68,7 +63,7 @@ export default function Enquiries() {
             <div key={e.id} className={`list-item eq-item ${e.status === 'new' ? 'unread' : ''}`} style={{ flexDirection: 'column', alignItems: 'stretch' }}>
               <div className="eq-top">
                 <span className="eq-name">{e.customer_name} <span style={{ color: 'var(--muted)', fontWeight: 400 }}>· {e.customer_phone}</span></span>
-                <span className="eq-time">{fmtTime(e.created_at)}</span>
+                <span className="eq-time">{formatISTDateTime(e.created_at, { includeYear: false })}</span>
               </div>
               {e.ornament_name && <div className="li-meta">Regarding: {e.ornament_name}</div>}
               {e.message && <div className="eq-msg">{e.message}</div>}
