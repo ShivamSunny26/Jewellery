@@ -172,7 +172,7 @@ export default function Home() {
         </div>
         {err ? (
           <div className="error-box">Could not load the collection. <button className="link-btn" onClick={() => window.location.reload()}>Retry</button></div>
-        ) : loading ? <GridSkeleton count={4} /> : featured.length ? (
+        ) : loading ? <GridSkeleton count={4} /> : (trendingItems.length || featured.length) ? (
           <div className="home-masonry-collection" aria-label="Trending jewellery">
             <MasonryGrid items={(trendingItems.length ? trendingItems : featured).slice(0, 10)} />
           </div>

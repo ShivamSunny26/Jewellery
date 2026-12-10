@@ -91,6 +91,19 @@ def upgrade():
     )
     op.create_index("ix_recommendation_scores_slot_score", "recommendation_scores", ["slot_key", "score"])
 
+    op.bulk_insert(
+        sa.table("occasions", sa.column("name", sa.String), sa.column("slug", sa.String),
+                 sa.column("description", sa.Text), sa.column("is_active", sa.Boolean),
+                 sa.column("display_order", sa.Integer)),
+        [
+            {"name": "Wedding", "slug": "wedding", "description": "Jewellery for wedding celebrations", "is_active": True, "display_order": 1},
+            {"name": "Engagement", "slug": "engagement", "description": "Pieces for engagements and proposals", "is_active": True, "display_order": 2},
+            {"name": "Festival", "slug": "festival", "description": "Festive and celebration wear", "is_active": True, "display_order": 3},
+            {"name": "Anniversary", "slug": "anniversary", "description": "Thoughtful anniversary gifts", "is_active": True, "display_order": 4},
+            {"name": "Birthday", "slug": "birthday", "description": "Jewellery gifts for birthdays", "is_active": True, "display_order": 5},
+            {"name": "Daily Wear", "slug": "daily-wear", "description": "Comfortable everyday designs", "is_active": True, "display_order": 6},
+        ],
+    )
     # These tables are used only by the FastAPI backend's database connection.
     # No anon/authenticated grants or public policies are created.
     for table in ("product_events", "occasions", "product_occasions",
