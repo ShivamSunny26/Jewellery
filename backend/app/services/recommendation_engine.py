@@ -81,18 +81,44 @@ def trending(db: Session, limit: int = 8):
 
 
 def list_occasions(db: Session):
-    return db.query(Occasion).filter(Occasion.is_active.is_(True)).order_by(Occasion.display_order, Occasion.name).all()
+    """Return only occasions that are active and enabled for customer discovery."""
+    global_config = get_config(db, "occasions")
+    global_enabled = global_config.is_enabled if isinstance(global_config, RecommendationConfig) else global_config["is_enabled"]
+    if not global_enabled:
+        return []
+
+    disabled_slots = {
+        row.slot_key
+        for row in db.query(RecommendationConfig).filter(
+            RecommendationConfig.slot_key.like("occasion:%"),
+            RecommendationConfig.is_enabled.is_(False),
+        ).all()
+    }
+    occasions = db.query(Occasion).filter(Occasion.is_active.is_(True)).order_by(
+        Occasion.display_order, Occasion.name
+    ).all()
+    return [row for row in occasions if f"occasion:{row.slug}" not in disabled_slots]
 
 
 def occasion_products(db: Session, slug: str, limit: int = 8):
     occasion = db.query(Occasion).filter(Occasion.slug == slug, Occasion.is_active.is_(True)).first()
     if not occasion:
         return None
-    config = get_config(db, "occasions")
-    if not (config.is_enabled if isinstance(config, RecommendationConfig) else config["is_enabled"]):
+    # The global occasions switch is a master switch. Each occasion may then
+    # override its own mode, enabled state and maximum item count independently.
+    global_config = get_config(db, "occasions")
+    global_enabled = global_config.is_enabled if isinstance(global_config, RecommendationConfig) else global_config["is_enabled"]
+    if not global_enabled:
         return []
-    max_products = min(max(limit, 1), int(config.max_products if isinstance(config, RecommendationConfig) else config["max_products"]), 30)
+
     slot_key = f"occasion:{slug}"
+    occasion_config = db.query(RecommendationConfig).filter_by(slot_key=slot_key).first()
+    config = occasion_config or global_config
+    enabled = config.is_enabled if isinstance(config, RecommendationConfig) else config["is_enabled"]
+    if not enabled:
+        return []
+    configured_limit = config.max_products if isinstance(config, RecommendationConfig) else config["max_products"]
+    max_products = min(max(limit, 1), int(configured_limit), 30)
     pinned, excluded = _active_overrides(db, slot_key)
     mode = config.selection_mode if isinstance(config, RecommendationConfig) else config["selection_mode"]
     base = db.query(Ornament).options(joinedload(Ornament.category), joinedload(Ornament.media)).join(
@@ -103,5 +129,13 @@ def occasion_products(db: Session, slug: str, limit: int = 8):
     ).all()
     by_id = {r.id: r for r in rows}
     pinned_rows = [by_id[i] for i in pinned if i in by_id]
-    chosen = (pinned_rows + [r for r in rows if r.id not in {p.id for p in pinned_rows}]) if mode == "hybrid" else rows
-    return [_card(r) for r in chosen[:max_products]]
+    if mode == "manual":
+        # Manual means explicit curation only; assigned-but-unpinned products
+        # must never leak into the public collection.
+        chosen = pinned_rows
+    elif mode == "hybrid":
+        pinned_ids = {row.id for row in pinned_rows}
+        chosen = pinned_rows + [row for row in rows if row.id not in pinned_ids]
+    else:  # automatic
+        chosen = rows
+    return [_card(row) for row in chosen[:max_products]]

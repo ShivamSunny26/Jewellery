@@ -74,6 +74,8 @@ class EnquiryCreate(BaseModel):
     customer_name: str = Field(min_length=1, max_length=100)
     customer_phone: str = Field(min_length=7, max_length=20)
     message: Optional[str] = Field(default=None, max_length=2000)
+    # Anonymous browser session lets a successful product enquiry contribute to ranking.
+    session_id: Optional[str] = Field(default=None, min_length=16, max_length=64, pattern=r"^[A-Za-z0-9_-]{16,64}$")
 
     @field_validator("customer_name", "customer_phone", mode="before")
     @classmethod
