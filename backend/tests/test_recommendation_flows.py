@@ -221,3 +221,38 @@ def test_global_occasions_switch_hides_all_occasion_sections(client):
     products = client.get(f"{API}/recommendations/occasions/all-hidden")
     assert products.status_code == 200
     assert products.json()["items"] == []
+
+
+
+def test_wishlist_add_and_remove_events_are_accepted_and_persisted(client):
+    session_id = "wishlist_session_1234"
+    for event_type in ("wishlist_add", "wishlist_remove"):
+        response = client.post(
+            f"{API}/tracking/events",
+            json={"ornament_id": 1, "event_type": event_type, "session_id": session_id},
+        )
+        assert response.status_code == 202
+        assert response.json()["accepted"] is True
+
+    db = SessionLocal()
+    try:
+        events = db.query(ProductEvent).filter_by(
+            ornament_id=1, session_id=session_id
+        ).order_by(ProductEvent.event_type).all()
+        assert {event.event_type for event in events} == {"wishlist_add", "wishlist_remove"}
+    finally:
+        db.close()
+
+
+def test_wishlist_tracking_rejects_hidden_products_and_unknown_events(client):
+    hidden = client.post(
+        f"{API}/tracking/events",
+        json={"ornament_id": 2, "event_type": "wishlist_add", "session_id": "wishlist_session_1234"},
+    )
+    assert hidden.status_code == 404
+
+    unsupported = client.post(
+        f"{API}/tracking/events",
+        json={"ornament_id": 1, "event_type": "wishlist_clear", "session_id": "wishlist_session_1234"},
+    )
+    assert unsupported.status_code == 422
