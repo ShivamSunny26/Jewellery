@@ -69,7 +69,10 @@ export const api = {
   saveRecommendationConfig: (slot, data) => request('/admin/recommendations/config/' + encodeURIComponent(slot), { method: 'PUT', body: JSON.stringify(data) }),
   adminOccasions: () => request('/admin/recommendations/occasions'),
   createOccasion: (data) => request('/admin/recommendations/occasions', { method: 'POST', body: JSON.stringify(data) }),
+  updateOccasion: (id, data) => request('/admin/recommendations/occasions/' + id, { method: 'PUT', body: JSON.stringify(data) }),
+  assignedOccasionProducts: (id) => request('/admin/recommendations/occasions/' + id + '/products'),
   assignOccasionProducts: (id, ornament_ids) => request('/admin/recommendations/occasions/' + id + '/products', { method: 'PUT', body: JSON.stringify({ ornament_ids }) }),
+  recommendationOverrides: (slot) => request('/admin/recommendations/overrides' + (slot ? '?slot_key=' + encodeURIComponent(slot) : '')),
   createRecommendationOverride: (data) => request('/admin/recommendations/overrides', { method: 'POST', body: JSON.stringify(data) }),
   deleteRecommendationOverride: (id) => request('/admin/recommendations/overrides/' + id, { method: 'DELETE' }),
 
