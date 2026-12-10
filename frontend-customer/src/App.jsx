@@ -2,6 +2,7 @@ import { Routes, Route, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import Home from './pages/Home.jsx'
 import CategoryPage from './pages/CategoryPage.jsx'
+import OccasionPage from './pages/OccasionPage.jsx'
 import OrnamentDetail from './pages/OrnamentDetail.jsx'
 import EnquiryPage from './pages/EnquiryPage.jsx'
 import StoreInfo from './pages/StoreInfo.jsx'
@@ -45,6 +46,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/category/:slug" element={<CategoryPage />} />
+            <Route path="/occasion/:slug" element={<OccasionPage />} />
             <Route path="/ornament/:id" element={<OrnamentDetail />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/rates" element={<RatesPage />} />

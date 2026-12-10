@@ -25,7 +25,6 @@ from app.routes.public import (
 )
 from app.routes import shop_settings
 from app.routes.public import recommendations, tracking
-from app.routes.admin import admin_recommendations
 
 API_PREFIX = "/api/v1"
 

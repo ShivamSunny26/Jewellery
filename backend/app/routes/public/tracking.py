@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from app.core.database import get_db
+from app.core.rate_limit import limiter
 from app.models.models import Ornament, ProductEvent
 
 router = APIRouter(prefix="/tracking", tags=["recommendation-tracking"])
@@ -19,6 +20,8 @@ class EventIn(BaseModel):
 
 @router.post("/events", status_code=202)
 def track_event(payload: EventIn, request: Request, db: Session = Depends(get_db)):
+    client_ip = request.client.host if request.client else "unknown"
+    limiter.check(f"recommendation-event:{client_ip}", limit=60, window_seconds=60)
     if payload.event_type not in ALLOWED_EVENTS:
         raise HTTPException(status_code=422, detail="Unsupported event type")
     if not SESSION_PATTERN.fullmatch(payload.session_id):

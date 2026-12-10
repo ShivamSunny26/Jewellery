@@ -48,7 +48,8 @@ def _card(row: Ornament):
 
 def trending(db: Session, limit: int = 8):
     config = get_config(db, "trending")
-    if not config.is_enabled if isinstance(config, RecommendationConfig) else not config["is_enabled"]:
+    enabled = config.is_enabled if isinstance(config, RecommendationConfig) else config["is_enabled"]
+    if not enabled:
         return []
     max_products = min(max(limit, 1), int(config.max_products if isinstance(config, RecommendationConfig) else config["max_products"]), 30)
     mode = config.selection_mode if isinstance(config, RecommendationConfig) else config["selection_mode"]
@@ -74,7 +75,7 @@ def trending(db: Session, limit: int = 8):
     min_score = float(config.min_score if isinstance(config, RecommendationConfig) else config["min_score"] or 0)
     ranked = sorted((by_id[i] for i, score in scores.items() if score >= min_score and i not in excluded),
                     key=lambda row: (scores.get(row.id, 0), row.created_at), reverse=True)
-    selected = pinned_rows + [r for r in ranked if r.id not in {p.id for p in pinned_rows}]
+    selected = (pinned_rows + [r for r in ranked if r.id not in {p.id for p in pinned_rows}]) if mode == "hybrid" else ranked
     return [_card(r) for r in selected[:max_products]]
 
 
@@ -96,13 +97,10 @@ def occasion_products(db: Session, slug: str, limit: int = 8):
     base = db.query(Ornament).options(joinedload(Ornament.category), joinedload(Ornament.media)).join(
         ProductOccasion, ProductOccasion.ornament_id == Ornament.id
     ).filter(ProductOccasion.occasion_id == occasion.id, Ornament.is_visible.is_(True))
-    if mode == "manual":
-        by_id = {r.id: r for r in base.all()}
-        return [_card(by_id[i]) for i in pinned if i in by_id and i not in excluded][:max_products]
     rows = base.filter(~Ornament.id.in_(excluded or {-1})).order_by(
         ProductOccasion.relevance_weight.desc(), Ornament.created_at.desc()
     ).all()
     by_id = {r.id: r for r in rows}
     pinned_rows = [by_id[i] for i in pinned if i in by_id]
-    chosen = pinned_rows + [r for r in rows if r.id not in {p.id for p in pinned_rows}]
+    chosen = (pinned_rows + [r for r in rows if r.id not in {p.id for p in pinned_rows}]) if mode == "hybrid" else rows
     return [_card(r) for r in chosen[:max_products]]

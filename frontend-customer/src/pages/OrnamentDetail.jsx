@@ -9,6 +9,17 @@ import { pushRecent, useWishlist } from '../lib/store.js'
 import { telLink, normalizeWhatsAppNumber, shopWhatsAppLink } from '../lib/shop.js'
 import './OrnamentDetail.css'
 
+function recommendationSessionId() {
+  let value = sessionStorage.getItem('soj_recommendation_session')
+  if (!value) {
+    value = typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID().replace(/-/g, '')
+      : 'soj_' + Math.random().toString(36).slice(2) + Date.now().toString(36)
+    sessionStorage.setItem('soj_recommendation_session', value)
+  }
+  return value
+}
+
 export default function OrnamentDetail() {
   const { id } = useParams()
   const toast = useToast()
@@ -29,6 +40,7 @@ export default function OrnamentDetail() {
       .then((ornament) => {
         if (cancelled) return
         setO(ornament)
+        api.trackEvent({ ornament_id: Number(ornament.id), event_type: 'view', session_id: recommendationSessionId() }).catch(() => {})
         document.title = `${ornament.name} · Shree Om Jwellers`
         pushRecent({
           id: ornament.id,
@@ -80,6 +92,7 @@ export default function OrnamentDetail() {
       approx_weight_grams: o.approx_weight_grams,
       thumbnail_url: photos[0] || null
     })
+    api.trackEvent({ ornament_id: Number(o.id), event_type: added ? 'wishlist_add' : 'wishlist_remove', session_id: recommendationSessionId() }).catch(() => {})
     toast?.push(added ? 'Saved to wishlist' : 'Removed from wishlist')
   }
 

@@ -189,7 +189,7 @@ export default function Home() {
           {occasionSections.length ? occasionSections.slice(0, 6).map((occasion, index) => {
             const item = occasion.items[0]
             return (
-              <Link to={"/search?occasion=" + encodeURIComponent(occasion.slug)} className={"home-occasion-card occasion-" + ((index % 4) + 1)} key={occasion.id}>
+              <Link to={"/occasion/" + occasion.slug} className={"home-occasion-card occasion-" + ((index % 4) + 1)} key={occasion.id}>
                 {item?.thumbnail_url && <img src={item.thumbnail_url} alt={occasion.name} loading="lazy" />}
                 <span className="home-occasion-overlay" />
                 <span className="home-occasion-copy"><strong>{occasion.name}</strong><small>{occasion.description || "Explore the occasion edit"}</small></span>
