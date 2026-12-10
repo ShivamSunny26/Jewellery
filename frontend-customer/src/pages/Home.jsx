@@ -19,7 +19,7 @@ export default function Home() {
 
   useEffect(() => {
     let active = true
-    Promise.all([api.trending(10), api.occasions()]).then(async ([trendingResult, occasions]) => {
+    Promise.all([api.trending(6), api.occasions()]).then(async ([trendingResult, occasions]) => {
       const sections = await Promise.all((occasions || []).map(async occasion => {
         try { const result = await api.occasionProducts(occasion.slug, 8); return { ...occasion, items: result.items || [] } }
         catch { return { ...occasion, items: [] } }
@@ -174,7 +174,7 @@ export default function Home() {
           <div className="error-box">Could not load the collection. <button className="link-btn" onClick={() => window.location.reload()}>Retry</button></div>
         ) : loading ? <GridSkeleton count={4} /> : (trendingItems.length || featured.length) ? (
           <div className="home-masonry-collection" aria-label="Trending jewellery">
-            <MasonryGrid items={(trendingItems.length ? trendingItems : featured).slice(0, 10)} />
+            <MasonryGrid items={(trendingItems.length ? trendingItems : featured).slice(0, 6)} />
           </div>
         ) : <div className="empty">New designs are being prepared. Please visit us again.</div>}
       </section>
@@ -211,7 +211,7 @@ export default function Home() {
           {featured[0]?.thumbnail_url && <img src={featured[0].thumbnail_url} alt="New jewellery designs" loading="lazy" />}
         </div>
         <div className="home-masonry-collection" aria-label="New arrivals">
-          <MasonryGrid items={featured.slice(0, 10)} />
+          <MasonryGrid items={featured.slice(0, 4)} />
         </div>
       </section>
 
