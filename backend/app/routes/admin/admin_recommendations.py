@@ -64,6 +64,12 @@ def save_config(slot_key: str, payload: ConfigIn, db: Session = Depends(get_db),
                 admin: Admin = Depends(get_current_admin)):
     if payload.selection_mode not in {"automatic", "manual", "hybrid"}:
         raise HTTPException(422, "selection_mode must be automatic, manual or hybrid")
+    if slot_key not in {"trending", "occasions"}:
+        if not slot_key.startswith("occasion:"):
+            raise HTTPException(422, "slot_key must be trending, occasions or occasion:<slug>")
+        slug = slot_key.split(":", 1)[1]
+        if not slug or not db.query(Occasion.id).filter_by(slug=slug).first():
+            raise HTTPException(404, "Occasion not found")
     row = db.query(RecommendationConfig).filter_by(slot_key=slot_key).first()
     if row is None:
         row = RecommendationConfig(slot_key=slot_key)
@@ -97,10 +103,17 @@ def create_occasion(payload: OccasionIn, db: Session = Depends(get_db)):
 def update_occasion(occasion_id: int, payload: OccasionIn, db: Session = Depends(get_db)):
     row = db.query(Occasion).filter_by(id=occasion_id).first()
     if not row: raise HTTPException(404, "Occasion not found")
-    slug = _slug(payload.name)
-    duplicate = db.query(Occasion).filter(Occasion.slug == slug, Occasion.id != occasion_id).first()
-    if duplicate: raise HTTPException(409, "Occasion slug already exists")
-    row.name=payload.name.strip(); row.slug=slug; row.description=payload.description
+    normalized_name = payload.name.strip()
+    if not normalized_name:
+        raise HTTPException(422, "Occasion name cannot be blank")
+    duplicate = db.query(Occasion).filter(
+        Occasion.name.ilike(normalized_name), Occasion.id != occasion_id
+    ).first()
+    if duplicate:
+        raise HTTPException(409, "Occasion name already exists")
+    # Slugs are public URLs and are also used as recommendation config/override
+    # keys. Keep the original slug stable when the display name is edited.
+    row.name=normalized_name; row.description=payload.description
     row.display_order=payload.display_order; row.is_active=payload.is_active
     db.commit(); db.refresh(row)
     return row
@@ -161,8 +174,20 @@ def add_override(payload: OverrideIn, db: Session = Depends(get_db),
             raise HTTPException(404, "Occasion not found")
     if payload.ends_at and payload.starts_at and payload.ends_at <= payload.starts_at:
         raise HTTPException(422, "ends_at must be later than starts_at")
-    if not db.query(Ornament.id).filter_by(id=payload.ornament_id).first():
+    product = db.query(Ornament).filter_by(id=payload.ornament_id).first()
+    if product is None:
         raise HTTPException(404, "Product not found")
+    if payload.action == "pin" and not product.is_visible:
+        raise HTTPException(422, "Only customer-visible products can be pinned")
+    if payload.action == "pin" and payload.slot_key.startswith("occasion:"):
+        occasion_id = db.query(Occasion.id).filter_by(
+            slug=payload.slot_key.split(":", 1)[1]
+        ).scalar()
+        assigned = db.query(ProductOccasion.id).filter_by(
+            occasion_id=occasion_id, ornament_id=payload.ornament_id
+        ).first()
+        if not assigned:
+            raise HTTPException(422, "Assign this product to the occasion before pinning it")
     row = db.query(RecommendationOverride).filter_by(slot_key=payload.slot_key, ornament_id=payload.ornament_id).first()
     if row is None:
         row = RecommendationOverride(slot_key=payload.slot_key, ornament_id=payload.ornament_id)
