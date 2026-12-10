@@ -17,13 +17,15 @@ from app.graphql.schema import graphql_router
 from app.routes import health
 from app.routes.admin import (
     admin_auth, admin_banners, admin_categories, admin_enquiries,
-    admin_media, admin_ornaments, admin_rates, admin_stats,
+    admin_media, admin_ornaments, admin_rates, admin_stats, admin_recommendations,
 )
 from app.routes.public import (
     public_banners, public_categories, public_enquiries, public_ornaments,
     public_rates, public_seo,
 )
 from app.routes import shop_settings
+from app.routes.public import recommendations, tracking
+from app.routes.admin import admin_recommendations
 
 API_PREFIX = "/api/v1"
 
@@ -79,6 +81,10 @@ app.include_router(public_ornaments.router, prefix=API_PREFIX)
 app.include_router(public_rates.router, prefix=API_PREFIX)
 app.include_router(public_enquiries.router, prefix=API_PREFIX)
 
+# Recommendation engine public routes.
+app.include_router(recommendations.router, prefix=API_PREFIX)
+app.include_router(tracking.router, prefix=API_PREFIX)
+
 # Protected admin routes.
 app.include_router(admin_auth.router, prefix=API_PREFIX)
 app.include_router(admin_banners.router, prefix=API_PREFIX)
@@ -88,6 +94,7 @@ app.include_router(admin_categories.router, prefix=API_PREFIX)
 app.include_router(admin_rates.router, prefix=API_PREFIX)
 app.include_router(admin_enquiries.router, prefix=API_PREFIX)
 app.include_router(admin_stats.router, prefix=API_PREFIX)
+app.include_router(admin_recommendations.router, prefix=API_PREFIX)
 
 # Local storage is served by FastAPI; cloud storage is served by its provider.
 if settings.MEDIA_STORAGE_BACKEND != "supabase":

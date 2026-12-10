@@ -1,0 +1,128 @@
+"""Protected administration for recommendation settings and occasion tags."""
+import re
+from datetime import datetime
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+from app.core.database import get_db
+from app.core.deps import get_current_admin
+from app.models.models import (Admin, Ornament, Occasion, ProductOccasion,
+    RecommendationConfig, RecommendationOverride)
+from app.services.recommendation_engine import trending
+
+router = APIRouter(prefix="/admin/recommendations", tags=["admin-recommendations"],
+                   dependencies=[Depends(get_current_admin)])
+
+class ConfigIn(BaseModel):
+    selection_mode: str = "hybrid"
+    is_enabled: bool = True
+    max_products: int = Field(default=8, ge=1, le=30)
+    min_score: float = Field(default=0, ge=0)
+
+class OccasionIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    description: str | None = Field(default=None, max_length=500)
+    display_order: int = 0
+    is_active: bool = True
+
+class OverrideIn(BaseModel):
+    slot_key: str = Field(min_length=1, max_length=100)
+    ornament_id: int = Field(gt=0)
+    action: str
+    priority: int = 0
+    starts_at: datetime | None = None
+    ends_at: datetime | None = None
+
+class OccasionProductsIn(BaseModel):
+    ornament_ids: list[int] = Field(max_length=200)
+
+def _slug(name: str):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+@router.get("/config")
+def read_configs(db: Session = Depends(get_db)):
+    return db.query(RecommendationConfig).order_by(RecommendationConfig.slot_key).all()
+
+@router.put("/config/{slot_key}")
+def save_config(slot_key: str, payload: ConfigIn, db: Session = Depends(get_db),
+                admin: Admin = Depends(get_current_admin)):
+    if payload.selection_mode not in {"automatic", "manual", "hybrid"}:
+        raise HTTPException(422, "selection_mode must be automatic, manual or hybrid")
+    row = db.query(RecommendationConfig).filter_by(slot_key=slot_key).first()
+    if row is None:
+        row = RecommendationConfig(slot_key=slot_key)
+        db.add(row)
+    row.selection_mode = payload.selection_mode
+    row.is_enabled = payload.is_enabled
+    row.max_products = payload.max_products
+    row.min_score = payload.min_score
+    row.updated_by = admin.id
+    db.commit()
+    db.refresh(row)
+    return row
+
+@router.get("/occasions")
+def admin_occasions(db: Session = Depends(get_db)):
+    return db.query(Occasion).order_by(Occasion.display_order, Occasion.name).all()
+
+@router.post("/occasions")
+def create_occasion(payload: OccasionIn, db: Session = Depends(get_db)):
+    slug = _slug(payload.name)
+    if not slug:
+        raise HTTPException(422, "Occasion name must contain letters or numbers")
+    if db.query(Occasion).filter((Occasion.slug == slug) | (Occasion.name.ilike(payload.name))).first():
+        raise HTTPException(409, "Occasion already exists")
+    row = Occasion(name=payload.name.strip(), slug=slug, description=payload.description,
+                   display_order=payload.display_order, is_active=payload.is_active)
+    db.add(row); db.commit(); db.refresh(row)
+    return row
+
+@router.put("/occasions/{occasion_id}")
+def update_occasion(occasion_id: int, payload: OccasionIn, db: Session = Depends(get_db)):
+    row = db.query(Occasion).filter_by(id=occasion_id).first()
+    if not row: raise HTTPException(404, "Occasion not found")
+    slug = _slug(payload.name)
+    duplicate = db.query(Occasion).filter(Occasion.slug == slug, Occasion.id != occasion_id).first()
+    if duplicate: raise HTTPException(409, "Occasion slug already exists")
+    row.name=payload.name.strip(); row.slug=slug; row.description=payload.description
+    row.display_order=payload.display_order; row.is_active=payload.is_active
+    db.commit(); db.refresh(row)
+    return row
+
+@router.put("/occasions/{occasion_id}/products")
+def assign_products(occasion_id: int, payload: OccasionProductsIn, db: Session = Depends(get_db),
+                    admin: Admin = Depends(get_current_admin)):
+    occasion = db.query(Occasion).filter_by(id=occasion_id).first()
+    if not occasion: raise HTTPException(404, "Occasion not found")
+    ids = list(dict.fromkeys(payload.ornament_ids))
+    existing = {r[0] for r in db.query(Ornament.id).filter(Ornament.id.in_(ids)).all()} if ids else set()
+    if existing != set(ids): raise HTTPException(422, "One or more products do not exist")
+    db.query(ProductOccasion).filter_by(occasion_id=occasion_id).delete(synchronize_session=False)
+    db.add_all([ProductOccasion(ornament_id=i, occasion_id=occasion_id, assigned_by=admin.id) for i in ids])
+    db.commit()
+    return {"occasion_id": occasion_id, "assigned_count": len(ids)}
+
+@router.post("/overrides")
+def add_override(payload: OverrideIn, db: Session = Depends(get_db),
+                 admin: Admin = Depends(get_current_admin)):
+    if payload.action not in {"pin", "exclude"}:
+        raise HTTPException(422, "action must be pin or exclude")
+    if payload.ends_at and payload.starts_at and payload.ends_at <= payload.starts_at:
+        raise HTTPException(422, "ends_at must be later than starts_at")
+    if not db.query(Ornament.id).filter_by(id=payload.ornament_id).first():
+        raise HTTPException(404, "Product not found")
+    row = db.query(RecommendationOverride).filter_by(slot_key=payload.slot_key, ornament_id=payload.ornament_id).first()
+    if row is None:
+        row = RecommendationOverride(slot_key=payload.slot_key, ornament_id=payload.ornament_id)
+        db.add(row)
+    row.action=payload.action; row.priority=payload.priority; row.starts_at=payload.starts_at
+    row.ends_at=payload.ends_at; row.created_by=admin.id
+    db.commit(); db.refresh(row)
+    return row
+
+@router.delete("/overrides/{override_id}")
+def remove_override(override_id: int, db: Session = Depends(get_db)):
+    row = db.query(RecommendationOverride).filter_by(id=override_id).first()
+    if not row: raise HTTPException(404, "Override not found")
+    db.delete(row); db.commit()
+    return {"ok": True}

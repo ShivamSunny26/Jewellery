@@ -153,3 +153,83 @@ class HomepageBanner(Base):
     is_active = Column(Boolean, default=True, nullable=False, index=True)
     created_at = Column(DateTime, default=utcnow)
     updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class ProductEvent(Base):
+    """Anonymous, privacy-minimised customer interactions used for ranking."""
+    __tablename__ = "product_events"
+
+    id = Column(Integer, primary_key=True)
+    ornament_id = Column(Integer, ForeignKey("ornaments.id", ondelete="CASCADE"), nullable=False, index=True)
+    event_type = Column(String(24), nullable=False, index=True)
+    session_id = Column(String(64), nullable=False, index=True)
+    created_at = Column(DateTime, default=utcnow, nullable=False, index=True)
+    metadata_json = Column("metadata", Text, nullable=True)
+
+
+class Occasion(Base):
+    """Admin-managed occasion taxonomy such as wedding or daily wear."""
+    __tablename__ = "occasions"
+
+    id = Column(Integer, primary_key=True)
+    name = Column(String(80), unique=True, nullable=False)
+    slug = Column(String(90), unique=True, nullable=False, index=True)
+    description = Column(Text, nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    display_order = Column(Integer, default=0, nullable=False)
+
+
+class ProductOccasion(Base):
+    """Weighted relationship between a jewellery item and an occasion."""
+    __tablename__ = "product_occasions"
+
+    id = Column(Integer, primary_key=True)
+    ornament_id = Column(Integer, ForeignKey("ornaments.id", ondelete="CASCADE"), nullable=False)
+    occasion_id = Column(Integer, ForeignKey("occasions.id", ondelete="CASCADE"), nullable=False)
+    relevance_weight = Column(DECIMAL(4, 3), default=1.0, nullable=False)
+    assigned_by = Column(Integer, ForeignKey("admins.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime, default=utcnow, nullable=False)
+
+
+class RecommendationConfig(Base):
+    """Admin-controlled behaviour for a recommendation slot."""
+    __tablename__ = "recommendation_configs"
+
+    id = Column(Integer, primary_key=True)
+    slot_key = Column(String(100), unique=True, nullable=False, index=True)
+    selection_mode = Column(String(16), default="hybrid", nullable=False)
+    is_enabled = Column(Boolean, default=True, nullable=False)
+    max_products = Column(Integer, default=8, nullable=False)
+    min_score = Column(DECIMAL(12, 4), default=0, nullable=False)
+    updated_by = Column(Integer, ForeignKey("admins.id", ondelete="SET NULL"), nullable=True)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class RecommendationOverride(Base):
+    """Admin pin/exclude rules; active date windows are optional."""
+    __tablename__ = "recommendation_overrides"
+
+    id = Column(Integer, primary_key=True)
+    slot_key = Column(String(100), nullable=False, index=True)
+    ornament_id = Column(Integer, ForeignKey("ornaments.id", ondelete="CASCADE"), nullable=False)
+    action = Column(String(12), nullable=False)
+    priority = Column(Integer, default=0, nullable=False)
+    starts_at = Column(DateTime, nullable=True)
+    ends_at = Column(DateTime, nullable=True)
+    created_by = Column(Integer, ForeignKey("admins.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime, default=utcnow, nullable=False)
+
+
+class RecommendationScore(Base):
+    """Last computed score breakdown, retained for admin diagnostics."""
+    __tablename__ = "recommendation_scores"
+
+    id = Column(Integer, primary_key=True)
+    ornament_id = Column(Integer, ForeignKey("ornaments.id", ondelete="CASCADE"), nullable=False)
+    slot_key = Column(String(100), nullable=False)
+    score = Column(DECIMAL(12, 4), default=0, nullable=False)
+    view_score = Column(DECIMAL(12, 4), default=0, nullable=False)
+    wishlist_score = Column(DECIMAL(12, 4), default=0, nullable=False)
+    enquiry_score = Column(DECIMAL(12, 4), default=0, nullable=False)
+    purchase_score = Column(DECIMAL(12, 4), default=0, nullable=False)
+    calculated_at = Column(DateTime, default=utcnow, nullable=False)
