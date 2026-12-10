@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { telLink, normalizeWhatsAppNumber, shopWhatsAppLink } from '../lib/shop.js'
 import { useHomepageData } from '../context/HomepageDataContext.jsx'
+import { getRecommendationSessionId } from '../lib/store.js'
 
 export default function EnquiryPage() {
   const [params] = useSearchParams()
@@ -38,7 +39,8 @@ export default function EnquiryPage() {
         ornament_id: ornamentId ? Number(ornamentId) : null,
         customer_name: name,
         customer_phone: phone,
-        message
+        message,
+        session_id: getRecommendationSessionId()
       })
       setStatus('ok')
     } catch (err) {
