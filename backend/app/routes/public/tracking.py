@@ -30,14 +30,18 @@ def track_event(payload: EventIn, request: Request, db: Session = Depends(get_db
     ornament = db.query(Ornament.id).filter(Ornament.id == payload.ornament_id, Ornament.is_visible.is_(True)).first()
     if not ornament:
         raise HTTPException(status_code=404, detail="Product not found")
-    # Suppress accidental refresh loops and repeated taps within 30 seconds.
-    recent = db.query(ProductEvent.id).filter(
-        ProductEvent.ornament_id == payload.ornament_id,
-        ProductEvent.session_id == payload.session_id,
-        ProductEvent.event_type == payload.event_type,
-        ProductEvent.created_at >= utcnow() - timedelta(seconds=30),
-    ).first()
-    if not recent:
+    # Product detail refreshes should not inflate view counts. Wishlist events,
+    # however, represent state transitions: add -> remove -> add is three real
+    # actions, so never collapse repeated wishlist event types in a time window.
+    is_duplicate_view = False
+    if payload.event_type == "view":
+        is_duplicate_view = db.query(ProductEvent.id).filter(
+            ProductEvent.ornament_id == payload.ornament_id,
+            ProductEvent.session_id == payload.session_id,
+            ProductEvent.event_type == "view",
+            ProductEvent.created_at >= utcnow() - timedelta(seconds=30),
+        ).first() is not None
+    if not is_duplicate_view:
         db.add(ProductEvent(ornament_id=payload.ornament_id, event_type=payload.event_type,
                             session_id=payload.session_id, metadata_json=None))
         db.commit()
