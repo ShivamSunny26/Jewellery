@@ -1,11 +1,12 @@
 """Privacy-minimised public event collection."""
 import json
 import re
-from datetime import datetime, timedelta
+from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from app.core.database import get_db
+from app.core.timeutils import utcnow
 from app.core.rate_limit import limiter
 from app.models.models import Ornament, ProductEvent
 
@@ -34,7 +35,7 @@ def track_event(payload: EventIn, request: Request, db: Session = Depends(get_db
         ProductEvent.ornament_id == payload.ornament_id,
         ProductEvent.session_id == payload.session_id,
         ProductEvent.event_type == payload.event_type,
-        ProductEvent.created_at >= datetime.utcnow() - timedelta(seconds=30),
+        ProductEvent.created_at >= utcnow() - timedelta(seconds=30),
     ).first()
     if not recent:
         db.add(ProductEvent(ornament_id=payload.ornament_id, event_type=payload.event_type,

@@ -1,8 +1,9 @@
 """Deterministic V2 recommendation ranking with recency decay and admin controls."""
-from datetime import datetime, timedelta
+from datetime import timedelta
 from math import exp
 from sqlalchemy.orm import Session, joinedload
 
+from app.core.timeutils import utcnow
 from app.models.models import (
     Ornament, OrnamentMedia, ProductEvent, Occasion, ProductOccasion,
     RecommendationConfig, RecommendationOverride, RecommendationScore,
@@ -14,7 +15,7 @@ DEFAULT_CONFIG = {"trending": {"selection_mode": "hybrid", "max_products": 8},
 
 
 def _active_overrides(db: Session, slot_key: str):
-    now = datetime.utcnow()
+    now = utcnow()
     rows = db.query(RecommendationOverride).filter(
         RecommendationOverride.slot_key == slot_key,
         (RecommendationOverride.starts_at.is_(None) | (RecommendationOverride.starts_at <= now)),
@@ -60,17 +61,17 @@ def trending(db: Session, limit: int = 8):
     pinned_rows = [by_id[i] for i in pinned if i in by_id and i not in excluded]
     if mode == "manual":
         return [_card(r) for r in pinned_rows[:max_products]]
-    since = datetime.utcnow() - timedelta(days=45)
+    since = utcnow() - timedelta(days=45)
     events = db.query(ProductEvent).filter(ProductEvent.created_at >= since).all()
     scores = {}
     for event in events:
         if event.ornament_id not in by_id or event.ornament_id in excluded:
             continue
-        age_days = max((datetime.utcnow() - event.created_at).total_seconds() / 86400, 0)
+        age_days = max((utcnow() - event.created_at).total_seconds() / 86400, 0)
         weight = EVENT_WEIGHTS.get(event.event_type, 0)
         scores[event.ornament_id] = scores.get(event.ornament_id, 0) + weight * exp(-age_days / 14)
     for row in rows:
-        age_days = max((datetime.utcnow() - row.created_at).total_seconds() / 86400, 0)
+        age_days = max((utcnow() - row.created_at).total_seconds() / 86400, 0)
         scores[row.id] = scores.get(row.id, 0) + 2.0 * exp(-age_days / 10)
     min_score = float(config.min_score if isinstance(config, RecommendationConfig) else config["min_score"] or 0)
     ranked = sorted((by_id[i] for i, score in scores.items() if score >= min_score and i not in excluded),

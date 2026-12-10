@@ -2,9 +2,10 @@
 import re
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 from app.core.database import get_db
+from app.core.timeutils import ist_input_to_utc_naive, utc_iso
 from app.core.deps import get_current_admin
 from app.models.models import (Admin, Ornament, Occasion, ProductOccasion,
     RecommendationConfig, RecommendationOverride)
@@ -33,15 +34,30 @@ class OverrideIn(BaseModel):
     starts_at: datetime | None = None
     ends_at: datetime | None = None
 
+    @field_validator("starts_at", "ends_at")
+    @classmethod
+    def normalize_schedule_to_utc(cls, value):
+        return ist_input_to_utc_naive(value) if value is not None else None
+
+
 class OccasionProductsIn(BaseModel):
     ornament_ids: list[int] = Field(max_length=200)
 
 def _slug(name: str):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
+def _timestamp_payload(row):
+    return {
+        column.name: utc_iso(value) if isinstance(value, datetime) else value
+        for column in row.__table__.columns
+        for value in [getattr(row, column.name)]
+    }
+
+
 @router.get("/config")
 def read_configs(db: Session = Depends(get_db)):
-    return db.query(RecommendationConfig).order_by(RecommendationConfig.slot_key).all()
+    rows = db.query(RecommendationConfig).order_by(RecommendationConfig.slot_key).all()
+    return [_timestamp_payload(row) for row in rows]
 
 @router.put("/config/{slot_key}")
 def save_config(slot_key: str, payload: ConfigIn, db: Session = Depends(get_db),
@@ -59,7 +75,7 @@ def save_config(slot_key: str, payload: ConfigIn, db: Session = Depends(get_db),
     row.updated_by = admin.id
     db.commit()
     db.refresh(row)
-    return row
+    return _timestamp_payload(row)
 
 @router.get("/occasions")
 def admin_occasions(db: Session = Depends(get_db)):
@@ -118,7 +134,7 @@ def add_override(payload: OverrideIn, db: Session = Depends(get_db),
     row.action=payload.action; row.priority=payload.priority; row.starts_at=payload.starts_at
     row.ends_at=payload.ends_at; row.created_by=admin.id
     db.commit(); db.refresh(row)
-    return row
+    return _timestamp_payload(row)
 
 @router.delete("/overrides/{override_id}")
 def remove_override(override_id: int, db: Session = Depends(get_db)):
