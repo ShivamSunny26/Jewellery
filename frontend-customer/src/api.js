@@ -136,6 +136,10 @@ export const api = {
   // Settings are editable in Admin, so always read the latest public value.
   shopSettings: () => request('/shop-settings', { cache: 'no-store' }),
   rateHistory: (days = 30) => request(`/rates/history${qs({ days })}`),
+  trending: (limit = 8) => request('/recommendations/trending?limit=' + limit),
+  occasions: () => request('/recommendations/occasions'),
+  occasionProducts: (slug, limit = 8) => request('/recommendations/occasions/' + encodeURIComponent(slug) + '?limit=' + limit),
+  trackEvent: (payload) => request('/tracking/events', { method: 'POST', body: JSON.stringify(payload) }),
   enquiry: (payload) =>
     request('/enquiries', { method: 'POST', body: JSON.stringify(payload) })
 }

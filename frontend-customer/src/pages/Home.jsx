@@ -4,15 +4,32 @@ import { useHomepageData } from '../context/HomepageDataContext.jsx'
 import MasonryGrid from '../components/MasonryGrid.jsx'
 import { GridSkeleton } from '../components/Skeletons.jsx'
 import { getRecent, removeRecent, subscribe } from '../lib/store.js'
+import { api } from '../api.js'
 
 export default function Home() {
   const [activeBanner, setActiveBanner] = useState(0)
   const [recent, setRecent] = useState([])
+  const [trendingItems, setTrendingItems] = useState([])
+  const [occasionSections, setOccasionSections] = useState([])
   const { data: homepage, loading, error: err } = useHomepageData()
   const cats = homepage.categories || []
   const featured = homepage.newestOrnaments || []
   const banners = homepage.banners || []
   const collections = homepage.categoryCollections || []
+
+  useEffect(() => {
+    let active = true
+    Promise.all([api.trending(10), api.occasions()]).then(async ([trendingResult, occasions]) => {
+      const sections = await Promise.all((occasions || []).map(async occasion => {
+        try { const result = await api.occasionProducts(occasion.slug, 8); return { ...occasion, items: result.items || [] } }
+        catch { return { ...occasion, items: [] } }
+      }))
+      if (!active) return
+      setTrendingItems(trendingResult.items || [])
+      setOccasionSections(sections.filter(section => section.items.length))
+    }).catch(() => {})
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     document.title = 'Shree Om Jwellers — Gold & Silver Jewellery Catalogue'
@@ -157,7 +174,7 @@ export default function Home() {
           <div className="error-box">Could not load the collection. <button className="link-btn" onClick={() => window.location.reload()}>Retry</button></div>
         ) : loading ? <GridSkeleton count={4} /> : featured.length ? (
           <div className="home-masonry-collection" aria-label="Trending jewellery">
-            <MasonryGrid items={featured.slice(0, 10)} />
+            <MasonryGrid items={(trendingItems.length ? trendingItems : featured).slice(0, 10)} />
           </div>
         ) : <div className="empty">New designs are being prepared. Please visit us again.</div>}
       </section>
@@ -169,8 +186,17 @@ export default function Home() {
           <p>Find a design for every chapter of your story.</p>
         </div>
         <div className="home-occasion-grid">
-          {occasionCards.map((card, index) => (
-            <Link to={`/ornament/${card.item.id}`} className={`home-occasion-card occasion-${index + 1}`} key={card.title}>
+          {occasionSections.length ? occasionSections.slice(0, 6).map((occasion, index) => {
+            const item = occasion.items[0]
+            return (
+              <Link to={"/search?occasion=" + encodeURIComponent(occasion.slug)} className={"home-occasion-card occasion-" + ((index % 4) + 1)} key={occasion.id}>
+                {item?.thumbnail_url && <img src={item.thumbnail_url} alt={occasion.name} loading="lazy" />}
+                <span className="home-occasion-overlay" />
+                <span className="home-occasion-copy"><strong>{occasion.name}</strong><small>{occasion.description || "Explore the occasion edit"}</small></span>
+              </Link>
+            )
+          }) : occasionCards.map((card, index) => (
+            <Link to={"/ornament/" + card.item.id} className={"home-occasion-card occasion-" + (index + 1)} key={card.title}>
               <img src={card.item.thumbnail_url} alt={card.item.name} loading="lazy" />
               <span className="home-occasion-overlay" />
               <span className="home-occasion-copy"><strong>{card.title}</strong><small>{card.subtitle}</small></span>
