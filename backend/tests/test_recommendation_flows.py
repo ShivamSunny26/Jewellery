@@ -180,3 +180,44 @@ def test_override_rejects_unknown_occasion_slot(admin_client):
         json={"slot_key": "occasion:not-real", "ornament_id": 1, "action": "pin"},
     )
     assert response.status_code == 404
+
+
+
+def test_disabled_occasion_is_hidden_from_customer_discovery(client):
+    _add_occasion_with_assignments(slug="disabled-event")
+    db = SessionLocal()
+    try:
+        db.add(RecommendationConfig(
+            slot_key="occasion:disabled-event", selection_mode="hybrid",
+            is_enabled=False, max_products=8, min_score=0,
+        ))
+        db.commit()
+    finally:
+        db.close()
+
+    listed = client.get(f"{API}/recommendations/occasions")
+    assert listed.status_code == 200
+    assert all(item["slug"] != "disabled-event" for item in listed.json())
+    products = client.get(f"{API}/recommendations/occasions/disabled-event")
+    assert products.status_code == 200
+    assert products.json()["items"] == []
+
+
+def test_global_occasions_switch_hides_all_occasion_sections(client):
+    _add_occasion_with_assignments(slug="all-hidden")
+    db = SessionLocal()
+    try:
+        db.add(RecommendationConfig(
+            slot_key="occasions", selection_mode="hybrid",
+            is_enabled=False, max_products=8, min_score=0,
+        ))
+        db.commit()
+    finally:
+        db.close()
+
+    listed = client.get(f"{API}/recommendations/occasions")
+    assert listed.status_code == 200
+    assert listed.json() == []
+    products = client.get(f"{API}/recommendations/occasions/all-hidden")
+    assert products.status_code == 200
+    assert products.json()["items"] == []
