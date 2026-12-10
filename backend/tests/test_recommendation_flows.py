@@ -510,3 +510,97 @@ def test_admin_cannot_assign_nonexistent_product_and_existing_assignments_remain
         f"{API}/admin/recommendations/occasions/{occasion_id}/products"
     )
     assert current.json()["ornament_ids"] == [1]
+
+
+
+def test_occasion_scheduled_pin_only_activates_inside_its_window(client):
+    from datetime import timedelta
+    from app.core.timeutils import utcnow
+
+    _add_occasion_with_assignments(slug="scheduled-event")
+    db = SessionLocal()
+    try:
+        now = utcnow()
+        db.add(RecommendationConfig(
+            slot_key="occasion:scheduled-event", selection_mode="manual",
+            is_enabled=True, max_products=8, min_score=0,
+        ))
+        rule = RecommendationOverride(
+            slot_key="occasion:scheduled-event", ornament_id=1, action="pin",
+            priority=10, starts_at=now + timedelta(days=1),
+            ends_at=now + timedelta(days=2),
+        )
+        db.add(rule)
+        db.commit()
+        rule_id = rule.id
+    finally:
+        db.close()
+
+    before_start = client.get(f"{API}/recommendations/occasions/scheduled-event")
+    assert before_start.status_code == 200
+    assert before_start.json()["items"] == []
+
+    db = SessionLocal()
+    try:
+        rule = db.query(RecommendationOverride).filter_by(id=rule_id).one()
+        rule.starts_at = utcnow() - timedelta(minutes=5)
+        rule.ends_at = utcnow() + timedelta(minutes=5)
+        db.commit()
+    finally:
+        db.close()
+
+    during_window = client.get(f"{API}/recommendations/occasions/scheduled-event")
+    assert [item["id"] for item in during_window.json()["items"]] == [1]
+
+
+def test_trending_ranking_uses_enquiry_weight_above_wishlist(client):
+    from app.core.timeutils import utcnow
+    from app.models.models import Ornament
+
+    db = SessionLocal()
+    try:
+        third = Ornament(
+            category_id=1, name="Gold Pendant", purity="22K",
+            approx_weight_grams=3.0, is_visible=True,
+        )
+        db.add(third)
+        db.flush()
+        db.add_all([
+            ProductEvent(
+                ornament_id=1, event_type="enquiry",
+                session_id="ranking_session_0001", created_at=utcnow(),
+            ),
+            ProductEvent(
+                ornament_id=third.id, event_type="wishlist_add",
+                session_id="ranking_session_0002", created_at=utcnow(),
+            ),
+        ])
+        db.commit()
+        third_id = third.id
+    finally:
+        db.close()
+
+    response = client.get(f"{API}/recommendations/trending")
+    assert response.status_code == 200
+    ids = [item["id"] for item in response.json()["items"]]
+    assert ids.index(1) < ids.index(third_id)
+
+
+def test_trending_exclusion_overrides_pin(client):
+    db = SessionLocal()
+    try:
+        db.add_all([
+            RecommendationOverride(
+                slot_key="trending", ornament_id=1, action="pin", priority=20,
+            ),
+            RecommendationOverride(
+                slot_key="trending", ornament_id=1, action="exclude", priority=10,
+            ),
+        ])
+        db.commit()
+    finally:
+        db.close()
+
+    response = client.get(f"{API}/recommendations/trending")
+    assert response.status_code == 200
+    assert 1 not in [item["id"] for item in response.json()["items"]]
