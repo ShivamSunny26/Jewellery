@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.timeutils import utcnow
+from app.core.timeutils import ist_date, utcnow
 from app.crud.rates import get_active_rate, list_rate_history_since
 from app.schemas.schemas import CurrentRates, RateHistory, RateInfo, RatePoint
 
@@ -44,7 +44,7 @@ def get_rate_history(days: int = Query(30, ge=1, le=180), db: Session = Depends(
     rows = list_rate_history_since(db, utcnow() - timedelta(days=days))
     latest_per_day = {}
     for row in rows:
-        latest_per_day[(row.metal, row.created_at.date())] = row
+        latest_per_day[(row.metal, ist_date(row.created_at))] = row
     buckets = defaultdict(list)
     for (metal, day), row in sorted(latest_per_day.items(), key=lambda item: item[0][1]):
         buckets[metal].append(RatePoint(date=day.isoformat(), rate_value=float(row.rate_value)))
