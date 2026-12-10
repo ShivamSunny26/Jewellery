@@ -1,0 +1,182 @@
+from app.core.database import SessionLocal
+from app.models.models import (
+    Occasion, ProductEvent, ProductOccasion, RecommendationConfig,
+    RecommendationOverride,
+)
+
+
+API = "/api/v1"
+
+
+def _add_occasion_with_assignments(slug="wedding"):
+    db = SessionLocal()
+    try:
+        occasion = Occasion(name=slug.title(), slug=slug, is_active=True)
+        db.add(occasion)
+        db.flush()
+        db.add_all([
+            ProductOccasion(occasion_id=occasion.id, ornament_id=1, relevance_weight=1.0),
+            ProductOccasion(occasion_id=occasion.id, ornament_id=2, relevance_weight=0.9),
+        ])
+        db.commit()
+        return occasion.id
+    finally:
+        db.close()
+
+
+def test_enquiry_creates_recommendation_event_without_customer_pii(client):
+    response = client.post(
+        f"{API}/enquiries",
+        json={
+            "customer_name": "Riya",
+            "customer_phone": "9876543210",
+            "ornament_id": 1,
+            "message": "Please share details",
+            "session_id": "anonymous_session_1234",
+        },
+    )
+    assert response.status_code == 201
+
+    db = SessionLocal()
+    try:
+        event = db.query(ProductEvent).filter_by(event_type="enquiry").one()
+        assert event.ornament_id == 1
+        assert event.session_id == "anonymous_session_1234"
+        assert event.metadata_json is None
+    finally:
+        db.close()
+
+
+def test_enquiry_without_session_still_tracks_interest(client):
+    response = client.post(
+        f"{API}/enquiries",
+        json={"customer_name": "Riya", "customer_phone": "9876543210", "ornament_id": 1},
+    )
+    assert response.status_code == 201
+
+    db = SessionLocal()
+    try:
+        event = db.query(ProductEvent).filter_by(event_type="enquiry").one()
+        assert event.session_id.startswith("enquiry_")
+        assert len(event.session_id) >= 16
+    finally:
+        db.close()
+
+
+def test_occasion_manual_mode_returns_only_pinned_assigned_products(client):
+    _add_occasion_with_assignments()
+    db = SessionLocal()
+    try:
+        db.add(RecommendationConfig(
+            slot_key="occasion:wedding", selection_mode="manual",
+            is_enabled=True, max_products=8, min_score=0,
+        ))
+        db.add(RecommendationOverride(
+            slot_key="occasion:wedding", ornament_id=1, action="pin", priority=10,
+        ))
+        db.commit()
+    finally:
+        db.close()
+
+    response = client.get(f"{API}/recommendations/occasions/wedding")
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()["items"]] == [1]
+
+
+def test_occasion_automatic_mode_returns_all_assigned_visible_products(client):
+    _add_occasion_with_assignments(slug="daily-wear")
+    db = SessionLocal()
+    try:
+        db.add(RecommendationConfig(
+            slot_key="occasion:daily-wear", selection_mode="automatic",
+            is_enabled=True, max_products=8, min_score=0,
+        ))
+        db.commit()
+    finally:
+        db.close()
+
+    response = client.get(f"{API}/recommendations/occasions/daily-wear")
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()["items"]] == [1]
+
+
+def test_occasion_hybrid_puts_pinned_products_first(client):
+    _add_occasion_with_assignments(slug="festive")
+    db = SessionLocal()
+    try:
+        db.add(RecommendationConfig(
+            slot_key="occasion:festive", selection_mode="hybrid",
+            is_enabled=True, max_products=8, min_score=0,
+        ))
+        db.add(RecommendationOverride(
+            slot_key="occasion:festive", ornament_id=1, action="pin", priority=20,
+        ))
+        db.commit()
+    finally:
+        db.close()
+
+    response = client.get(f"{API}/recommendations/occasions/festive")
+    assert response.status_code == 200
+    ids = [item["id"] for item in response.json()["items"]]
+    assert ids[0] == 1
+    assert len(ids) == 1  # hidden assigned product is never exposed
+
+
+def test_admin_can_manage_occasion_settings_assignments_and_rules(admin_client):
+    created = admin_client.post(
+        f"{API}/admin/recommendations/occasions",
+        json={"name": "Engagement", "is_active": True, "display_order": 2},
+    )
+    assert created.status_code == 200
+    occasion = created.json()
+    slug = occasion["slug"]
+
+    config = admin_client.put(
+        f"{API}/admin/recommendations/config/occasion:{slug}",
+        json={"selection_mode": "manual", "is_enabled": True, "max_products": 4, "min_score": 0},
+    )
+    assert config.status_code == 200
+    assert config.json()["selection_mode"] == "manual"
+
+    assigned = admin_client.put(
+        f"{API}/admin/recommendations/occasions/{occasion['id']}/products",
+        json={"ornament_ids": [1]},
+    )
+    assert assigned.status_code == 200
+    assert admin_client.get(
+        f"{API}/admin/recommendations/occasions/{occasion['id']}/products"
+    ).json()["ornament_ids"] == [1]
+
+    rule = admin_client.post(
+        f"{API}/admin/recommendations/overrides",
+        json={"slot_key": f"occasion:{slug}", "ornament_id": 1, "action": "pin", "priority": 10},
+    )
+    assert rule.status_code == 200
+    rules = admin_client.get(
+        f"{API}/admin/recommendations/overrides",
+        params={"slot_key": f"occasion:{slug}"},
+    )
+    assert rules.status_code == 200
+    assert len(rules.json()) == 1
+    assert rules.json()[0]["ornament_name"] == "Gold Solitaire Ring"
+
+    removed = admin_client.delete(
+        f"{API}/admin/recommendations/overrides/{rule.json()['id']}"
+    )
+    assert removed.status_code == 200
+
+    updated = admin_client.put(
+        f"{API}/admin/recommendations/occasions/{occasion['id']}",
+        json={"name": "Engagement", "is_active": False, "display_order": 2},
+    )
+    assert updated.status_code == 200
+    public_list = admin_client.get(f"{API}/recommendations/occasions")
+    assert all(item["slug"] != slug for item in public_list.json())
+
+
+def test_override_rejects_unknown_occasion_slot(admin_client):
+    response = admin_client.post(
+        f"{API}/admin/recommendations/overrides",
+        json={"slot_key": "occasion:not-real", "ornament_id": 1, "action": "pin"},
+    )
+    assert response.status_code == 404
