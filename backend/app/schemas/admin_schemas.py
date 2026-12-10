@@ -3,7 +3,8 @@
 import re
 from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator, field_serializer
+from app.core.timeutils import utc_iso
 
 
 class AdminCategoryCreate(BaseModel):
@@ -58,6 +59,10 @@ class AdminRateHistoryItem(BaseModel):
     is_active: bool
     set_by_admin_id: Optional[int] = None
     created_at: object
+
+    @field_serializer("created_at")
+    def serialize_created_at(self, value):
+        return utc_iso(value)
 
 
 class EnquiryStatusUpdate(BaseModel):

@@ -3,7 +3,8 @@
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, field_serializer
+from app.core.timeutils import utc_iso
 
 
 class CategoryOut(BaseModel):
@@ -47,6 +48,10 @@ class RateInfo(BaseModel):
     unit: str
     purity_reference: Optional[str] = None
     updated_at: datetime
+
+    @field_serializer("updated_at")
+    def serialize_updated_at(self, value: datetime) -> str:
+        return utc_iso(value)
 
 
 class CurrentRates(BaseModel):
@@ -97,6 +102,10 @@ class EnquiryOut(BaseModel):
     status: str
     created_at: datetime
 
+    @field_serializer("created_at")
+    def serialize_created_at(self, value: datetime) -> str:
+        return utc_iso(value)
+
 
 class AdminLogin(BaseModel):
     username: str
@@ -109,3 +118,7 @@ class AdminProfile(BaseModel):
     username: str
     full_name: Optional[str] = None
     last_login_at: Optional[datetime] = None
+
+    @field_serializer("last_login_at")
+    def serialize_last_login_at(self, value: Optional[datetime]) -> Optional[str]:
+        return utc_iso(value)
