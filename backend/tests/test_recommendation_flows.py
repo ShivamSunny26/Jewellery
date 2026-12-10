@@ -418,6 +418,7 @@ def test_occasion_rename_preserves_public_slug_and_config(admin_client):
 
 def test_occasion_manual_and_hybrid_respect_limit_and_exclusion(client):
     _add_occasion_with_assignments(slug="limited-event")
+    third_id = None
     db = SessionLocal()
     try:
         # Add another visible product and assign it to the same occasion.
@@ -428,6 +429,7 @@ def test_occasion_manual_and_hybrid_respect_limit_and_exclusion(client):
         )
         db.add(third)
         db.flush()
+        third_id = third.id
         occasion = db.query(Occasion).filter_by(slug="limited-event").one()
         db.add(ProductOccasion(
             occasion_id=occasion.id, ornament_id=third.id, relevance_weight=0.8,
@@ -456,7 +458,7 @@ def test_occasion_manual_and_hybrid_respect_limit_and_exclusion(client):
 
     response = client.get(f"{API}/recommendations/occasions/limited-event?limit=30")
     assert response.status_code == 200
-    assert response.json()["items"] == []
+    assert [item["id"] for item in response.json()["items"]] == [third_id]
 
 
 def test_trending_manual_mode_returns_only_pinned_visible_products(client):
