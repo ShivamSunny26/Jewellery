@@ -62,6 +62,14 @@ export const api = {
   deleteBanner: (id) => request(`/admin/banners/${id}`, { method: 'DELETE' }),
   updateShopSettings: (data) => request('/shop-settings/admin', { method: 'PUT', body: JSON.stringify(data) }),
 
+  recommendationConfigs: () => request('/admin/recommendations/config'),
+  saveRecommendationConfig: (slot, data) => request('/admin/recommendations/config/' + encodeURIComponent(slot), { method: 'PUT', body: JSON.stringify(data) }),
+  adminOccasions: () => request('/admin/recommendations/occasions'),
+  createOccasion: (data) => request('/admin/recommendations/occasions', { method: 'POST', body: JSON.stringify(data) }),
+  assignOccasionProducts: (id, ornament_ids) => request('/admin/recommendations/occasions/' + id + '/products', { method: 'PUT', body: JSON.stringify({ ornament_ids }) }),
+  createRecommendationOverride: (data) => request('/admin/recommendations/overrides', { method: 'POST', body: JSON.stringify(data) }),
+  deleteRecommendationOverride: (id) => request('/admin/recommendations/overrides/' + id, { method: 'DELETE' }),
+
   ornaments: () => request('/admin/ornaments'),
   ornament: (id) => request(`/admin/ornaments/${id}`),
   createOrnament: (data) => request('/admin/ornaments', { method: 'POST', body: JSON.stringify(data) }),

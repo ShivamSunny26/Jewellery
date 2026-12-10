@@ -10,6 +10,7 @@ import Enquiries from './pages/Enquiries.jsx'
 import Account from './pages/Account.jsx'
 import ShopSettings from './pages/ShopSettings.jsx'
 import Banners from './pages/Banners.jsx'
+import Recommendations from './pages/Recommendations.jsx'
 import InstallApp from './components/InstallApp.jsx'
 
 const navigation = [
@@ -18,6 +19,7 @@ const navigation = [
   { to: '/rates', label: 'Gold & Silver Rates', icon: '₹' },
   { to: '/banners', label: 'Banners', icon: '▧' },
   { to: '/enquiries', label: 'Enquiries', icon: '✉' },
+  { to: '/recommendations', label: 'Recommendations', icon: '✦' },
   { to: '/shop-settings', label: 'Shop Settings', icon: '⚙' },
 ]
 
@@ -100,6 +102,7 @@ export default function App() {
           <Route path="/categories" element={<AuthGuard><Categories /></AuthGuard>} />
           <Route path="/rates" element={<AuthGuard><Rates /></AuthGuard>} />
           <Route path="/enquiries" element={<AuthGuard><Enquiries /></AuthGuard>} />
+          <Route path="/recommendations" element={<AuthGuard><Recommendations /></AuthGuard>} />
           <Route path="/account" element={<AuthGuard><Account admin={admin} onProfileUpdate={setAdmin} /></AuthGuard>} />
           <Route path="/shop-settings" element={<AuthGuard><ShopSettings /></AuthGuard>} />
           <Route path="/banners" element={<AuthGuard><Banners /></AuthGuard>} />
