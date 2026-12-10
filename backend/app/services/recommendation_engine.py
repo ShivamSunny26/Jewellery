@@ -81,7 +81,23 @@ def trending(db: Session, limit: int = 8):
 
 
 def list_occasions(db: Session):
-    return db.query(Occasion).filter(Occasion.is_active.is_(True)).order_by(Occasion.display_order, Occasion.name).all()
+    """Return only occasions that are active and enabled for customer discovery."""
+    global_config = get_config(db, "occasions")
+    global_enabled = global_config.is_enabled if isinstance(global_config, RecommendationConfig) else global_config["is_enabled"]
+    if not global_enabled:
+        return []
+
+    disabled_slots = {
+        row.slot_key
+        for row in db.query(RecommendationConfig).filter(
+            RecommendationConfig.slot_key.like("occasion:%"),
+            RecommendationConfig.is_enabled.is_(False),
+        ).all()
+    }
+    occasions = db.query(Occasion).filter(Occasion.is_active.is_(True)).order_by(
+        Occasion.display_order, Occasion.name
+    ).all()
+    return [row for row in occasions if f"occasion:{row.slug}" not in disabled_slots]
 
 
 def occasion_products(db: Session, slug: str, limit: int = 8):
