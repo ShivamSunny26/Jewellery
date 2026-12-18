@@ -3,6 +3,25 @@
 A mobile-first jewellery catalogue and shop-management platform for **Shree Om Jewellers**. Customers can explore the collection, view product details and 3D models, check gold and silver rates, save favourites, and contact the shop. Administrators manage catalogue and shop content through a separate protected admin application.
 
 **Live Site:** https://jewellery-8xsu.vercel.app/
+
+![Python](https://img.shields.io/badge/Python-Backend-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white)
+![React](https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=20232A)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Customer[Customer website] --> API[FastAPI backend]
+    Admin[Admin application] --> API
+    API --> REST[REST endpoints]
+    API --> GQL[GraphQL homepage query]
+    REST --> DB[(PostgreSQL)]
+    GQL --> DB
+    API --> Media[Configured media storage]
+```
+
 > **Catalogue, not e-commerce:** there is no shopping cart, online checkout, payment processing, or delivery ordering. Product pages focus on **name, purity/carat, and approximate weight**; they do not display a selling price.
 
 ## Contents
