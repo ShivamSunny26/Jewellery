@@ -22,7 +22,7 @@ def get_current_admin(request: Request, db: Session = Depends(get_db)) -> Admin:
     # Cookie-authenticated mutations require both a trusted Origin and a session-bound CSRF token.
     if request.method not in {"GET", "HEAD", "OPTIONS"}:
         origin = request.headers.get("origin")
-        if settings.IS_PRODUCTION and not origin:
+        if settings.ENV == "production" and not origin:
             raise HTTPException(status_code=403, detail="Missing request origin")
         if origin and origin.rstrip("/") not in settings.CORS_ORIGINS:
             raise HTTPException(status_code=403, detail="Untrusted request origin")
