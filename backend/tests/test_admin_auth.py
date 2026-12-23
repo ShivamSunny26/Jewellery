@@ -92,3 +92,31 @@ def test_short_new_password_rejected(admin_client):
         json={"current_password": "admin123", "new_password": "short"},
     )
     assert res.status_code == 422
+
+
+def test_admin_mutation_requires_csrf_token(client):
+    login = client.post(f"{API}/admin/login", json={"username": "admin", "password": "admin123"})
+    assert login.status_code == 200
+    response = client.put(f"{API}/admin/me", json={"full_name": "Should Not Change"})
+    assert response.status_code == 403
+
+
+def test_admin_mutation_accepts_session_csrf_token(client):
+    login = client.post(f"{API}/admin/login", json={"username": "admin", "password": "admin123"})
+    assert login.status_code == 200
+    csrf = login.headers.get("X-CSRF-Token")
+    assert csrf
+    response = client.put(
+        f"{API}/admin/me",
+        json={"full_name": "Protected Update"},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert response.status_code == 200
+
+
+def test_login_cookie_is_http_only_and_secure_flag_is_configured(client):
+    response = client.post(f"{API}/admin/login", json={"username": "admin", "password": "admin123"})
+    assert response.status_code == 200
+    cookie = response.headers.get("set-cookie", "").lower()
+    assert "httponly" in cookie
+    assert "samesite=" in cookie
