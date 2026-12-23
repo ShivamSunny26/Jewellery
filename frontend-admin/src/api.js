@@ -3,21 +3,56 @@ const API = import.meta.env.VITE_API_URL
     ? 'https://jewellery-ctnt.onrender.com/api/v1'
     : '/api/v1')
 
+let csrfToken = null
+let csrfPromise = null
+
+async function getCsrfToken() {
+  if (csrfToken) return csrfToken
+  if (!csrfPromise) {
+    csrfPromise = fetch(`${API}/admin/csrf`, { credentials: 'include', cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Unable to establish a secure admin session. Please sign in again.')
+        const data = await res.json()
+        csrfToken = data.csrf_token
+        if (!csrfToken) throw new Error('The server did not provide a CSRF token.')
+        return csrfToken
+      })
+      .finally(() => { csrfPromise = null })
+  }
+  return csrfPromise
+}
+
 async function request(path, options = {}, timeoutMs = 30000) {
   const controller = new AbortController()
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs)
 
   try {
+    const method = (options.method || 'GET').toUpperCase()
+    const isLogin = path === '/admin/login'
+    const headers = options.body instanceof FormData
+      ? { ...options.headers }
+      : { 'Content-Type': 'application/json', ...options.headers }
+
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && !isLogin) {
+      headers['X-CSRF-Token'] = await getCsrfToken()
+    }
+
     const res = await fetch(`${API}${path}`, {
       credentials: 'include',
       ...options,
+      headers,
       signal: controller.signal,
-      headers: options.body instanceof FormData
-        ? options.headers
-        : { 'Content-Type': 'application/json', ...options.headers }
+      cache: 'no-store'
     })
 
+    if (isLogin && res.ok) {
+      csrfToken = res.headers.get('X-CSRF-Token')
+    }
+    if (path === '/admin/logout' && res.ok) csrfToken = null
+    if (path === '/admin/change-password' && res.ok) csrfToken = null
+
     if (res.status === 401) {
+      csrfToken = null
       window.dispatchEvent(new Event('auth:401'))
       const err = new Error('Not authenticated. Please sign in again.')
       err.status = 401
