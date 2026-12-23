@@ -47,7 +47,7 @@ def login(payload: AdminLogin, response: Response, request: Request, db: Session
 
 
 @router.get("/csrf")
-def get_csrf_token(admin: Admin = Depends(get_current_admin), request: Request = None):
+def get_csrf_token(request: Request, admin: Admin = Depends(get_current_admin)):
     """Return the CSRF token embedded in the authenticated, signed session."""
     from app.core.security import decode_access_token
     token = request.cookies.get(settings.COOKIE_NAME)
