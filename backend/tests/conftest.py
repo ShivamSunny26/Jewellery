@@ -75,6 +75,7 @@ def client():
 def admin_client(client):
     response = client.post(f"{API}/admin/login", json={"username": "admin", "password": "admin123"})
     assert response.status_code == 200, response.text
+    client.headers.update({"X-CSRF-Token": response.headers["X-CSRF-Token"]})
     return client
 
 
