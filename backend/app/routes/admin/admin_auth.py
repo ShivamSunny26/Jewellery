@@ -47,11 +47,12 @@ def login(payload: AdminLogin, response: Response, request: Request, db: Session
 
 
 @router.get("/csrf")
-def get_csrf_token(request: Request, admin: Admin = Depends(get_current_admin)):
+def get_csrf_token(request: Request, response: Response, admin: Admin = Depends(get_current_admin)):
     """Return the CSRF token embedded in the authenticated, signed session."""
     from app.core.security import decode_access_token
     token = request.cookies.get(settings.COOKIE_NAME)
     payload = decode_access_token(token)
+    response.headers["Cache-Control"] = "no-store"
     return {"csrf_token": payload.get("csrf")}
 
 
@@ -89,4 +90,5 @@ def change_password(payload: PasswordChange, request: Request, response: Respons
         settings.COOKIE_NAME, path="/", domain=settings.COOKIE_DOMAIN,
         secure=settings.COOKIE_SECURE, httponly=True, samesite=settings.COOKIE_SAMESITE,
     )
+    response.headers["Cache-Control"] = "no-store"
     return {"ok": True, "reauthenticate": True}
