@@ -47,8 +47,19 @@ export default function Login({ onLogin }) {
           </button>
         </form>
       </div>
+      <div className="login-customer-link">
+        <span className="login-customer-eyebrow">CUSTOMER WEBSITE</span>
+        <p>Looking to explore our jewellery collection?</p>
+        <a
+          href="https://jewellery-8xsu.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Visit Customer Store <span aria-hidden="true">↗</span>
+        </a>
+      </div>
       <div style={{ marginTop: '16px', fontSize: '12px', color: 'var(--muted)', textAlign: 'center' }}>
-        © 2026 Shivam@. All rights reserved.
+        © 2026 Shree Om Jwellers. All rights reserved.
       </div>
     </div>
   )

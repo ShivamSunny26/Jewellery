@@ -46,7 +46,7 @@ class Settings:
     # Empty/unset = host-only cookie (correct for almost every setup)
     COOKIE_DOMAIN: str | None = os.getenv("COOKIE_DOMAIN", "").strip() or None
     COOKIE_SECURE: bool = _get_bool("COOKIE_SECURE", IS_PRODUCTION)
-    COOKIE_SAMESITE: str = os.getenv("COOKIE_SAMESITE", "lax").strip().lower()
+    COOKIE_SAMESITE: str = os.getenv("COOKIE_SAMESITE", "none" if IS_PRODUCTION else "lax").strip().lower()
 
     # --- CORS (no built-in default: must come from the environment) ---
     CORS_ORIGINS: list[str] = _get_list("CORS_ORIGINS")

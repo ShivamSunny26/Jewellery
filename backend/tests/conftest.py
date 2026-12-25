@@ -7,7 +7,9 @@ os.environ["DATABASE_URL"] = f"sqlite:///{(_TMP / 'test.db').as_posix()}"
 os.environ["MEDIA_STORAGE_PATH"] = str(_TMP / "media")
 os.environ["MEDIA_STORAGE_BACKEND"] = "local"
 os.environ["PUBLIC_BASE_URL"] = "http://localhost:8000"
-os.environ["COOKIE_DOMAIN"] = "localhost"
+# Do not set COOKIE_DOMAIN in tests. A host-only cookie is required because
+# Starlette TestClient uses the "testserver" host, not "localhost".
+os.environ.pop("COOKIE_DOMAIN", None)
 os.environ["JWT_SECRET"] = "test-secret-do-not-use-in-production"
 
 import pytest
@@ -73,8 +75,14 @@ def client():
 
 @pytest.fixture()
 def admin_client(client):
-    response = client.post(f"{API}/admin/login", json={"username": "admin", "password": "admin123"})
+    response = client.post(
+        f"{API}/admin/login",
+        json={"username": "admin", "password": "admin123"},
+    )
     assert response.status_code == 200, response.text
+    csrf_token = response.headers.get("X-CSRF-Token")
+    assert csrf_token, "Successful login must issue a CSRF token"
+    client.headers.update({"X-CSRF-Token": csrf_token})
     return client
 
 
