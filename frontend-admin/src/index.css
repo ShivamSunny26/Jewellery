@@ -450,3 +450,49 @@ html, body, #root { min-height: 100%; background: var(--bg); color: var(--ivory)
   .recommendation-rule-form .primary-btn { width: 100%; }
   .recommendation-occasion-title { align-items: flex-start; }
 }
+
+
+/* Customer-facing link on the admin sign-in screen */
+.login-customer-link {
+  margin-top: 18px;
+  padding: 17px 18px;
+  text-align: center;
+  border: 1px solid rgba(175,196,216,.2);
+  border-radius: 12px;
+  background: rgba(175,196,216,.045);
+}
+.login-customer-eyebrow {
+  color: #9FB5CA;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+.login-customer-link p {
+  margin: 7px 0 11px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.login-customer-link a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 1px solid rgba(175,196,216,.38);
+  border-radius: 9px;
+  color: #D6E5F2;
+  background: rgba(175,196,216,.09);
+  font-size: 12px;
+  font-weight: 700;
+  transition: background .18s ease, border-color .18s ease;
+}
+.login-customer-link a:hover {
+  background: rgba(175,196,216,.16);
+  border-color: rgba(175,196,216,.65);
+}
+.login-customer-link a:focus-visible {
+  outline: 2px solid #D6E5F2;
+  outline-offset: 3px;
+}
